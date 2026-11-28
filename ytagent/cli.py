@@ -11,7 +11,7 @@ from ytagent.eligibility import is_eligible
 from ytagent.milestones import days_to_next_milestone, milestone_progress
 from ytagent.progress import days_to_eligibility, eligibility_gap, progress_percent
 from ytagent.revenue import daily_revenue_needed, project_monthly_revenue
-from ytagent.shorts import days_to_shorts_eligibility, is_shorts_eligible, shorts_gap
+from ytagent.shorts import days_to_shorts_eligibility, is_shorts_eligible, shorts_gap, shorts_pace_ratio
 
 
 def build_report(subscribers: int, watch_hours: float, subs_per_day: float = 0.0, hours_per_day: float = 0.0) -> str:
@@ -61,6 +61,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                     args.subscribers, args.shorts_views, args.subs_per_day, args.shorts_views_per_day
                 )
                 print("Shorts route ETA: never at current rates" if days is None else f"Shorts route ETA: {days} days")
+        ratio = shorts_pace_ratio(args.shorts_views)
+        status = "sustaining" if ratio >= 1 else "below sustaining pace"
+        print(f"Shorts 90-day pace: {ratio:.2f}x ({status})")
     if args.milestone:
         target, pct = milestone_progress(args.subscribers)
         if target is None:

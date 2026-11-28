@@ -67,3 +67,10 @@ def test_main_reports_daily_revenue_pace(capsys):
 def test_main_reports_revenue_target_reached(capsys):
     main(["1500", "4200", "--revenue-target", "100", "--earned", "150"])
     assert "Revenue target: reached" in capsys.readouterr().out
+
+
+def test_main_reports_shorts_pace(capsys):
+    main(["1200", "100", "--shorts-views", "5000000"])
+    assert "Shorts 90-day pace: 0.50x (below sustaining pace)" in capsys.readouterr().out
+    main(["1200", "100", "--shorts-views", "12000000"])
+    assert "Shorts 90-day pace: 1.20x (sustaining)" in capsys.readouterr().out
