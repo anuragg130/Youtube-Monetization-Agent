@@ -311,3 +311,26 @@ def median_engagement_rate(videos: Iterable[Mapping[str, object]]) -> float:
     if not rates:
         return 0.0
     return round(statistics.median(rates), 2)
+
+
+def top_videos_view_share(videos: Iterable[Mapping[str, object]], n: int = 3) -> float:
+    """Return the percentage of total views earned by the ``n`` most-viewed videos.
+
+    A high value means the channel leans on a few hits; a low one means
+    views are spread across the catalogue. Each item needs a ``views`` key.
+    Returns 0.0 when there are no views at all.
+
+    Raises:
+        KeyError: if a video is missing ``views``.
+        ValueError: if ``n`` is below 1 or any view count is negative.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    views = [video["views"] for video in videos]
+    if any(count < 0 for count in views):
+        raise ValueError("view counts must be non-negative")
+    total = sum(views)
+    if total == 0:
+        return 0.0
+    top = sum(sorted(views, reverse=True)[:n])
+    return round(top / total * 100, 2)
