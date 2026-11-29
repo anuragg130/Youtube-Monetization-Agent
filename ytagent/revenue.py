@@ -493,3 +493,29 @@ def earning_day_share(daily_revenues: Sequence[float]) -> float:
         return 0.0
     earning = sum(1 for amount in daily_revenues if amount > 0)
     return round(earning / len(daily_revenues) * 100, 1)
+
+
+def days_for_revenue_share(daily_revenues: Sequence[float], share: float = 50.0) -> int:
+    """Return the fewest days that together earned ``share`` percent of revenue.
+
+    A small answer means income is concentrated in a handful of viral days:
+    ``[1.0, 1.0, 8.0]`` reaches 50% with just ``1`` day. A series with no
+    revenue at all gives ``0``.
+
+    Raises:
+        ValueError: if any amount is negative or ``share`` is not in (0, 100].
+    """
+    if not 0 < share <= 100:
+        raise ValueError("share must be between 0 (exclusive) and 100")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    total = sum(daily_revenues)
+    if total == 0:
+        return 0
+    needed = total * share / 100
+    running = 0.0
+    for count, amount in enumerate(sorted(daily_revenues, reverse=True), start=1):
+        running += amount
+        if running >= needed - 1e-9:
+            return count
+    return len(daily_revenues)
