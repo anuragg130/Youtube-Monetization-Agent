@@ -321,3 +321,27 @@ def bottom_days(df: pd.DataFrame, column: str = "new_subscribers", n: int = 5) -
     gains = add_daily_gains(df).iloc[1:]
     ranked = gains.sort_values([column, "date"], ascending=[True, True], kind="mergesort")
     return ranked[["date", column]].head(n).reset_index(drop=True)
+
+
+def longest_target_streak(df: pd.DataFrame, target: float, column: str = "new_subscribers") -> int:
+    """Return the most consecutive days whose gain in ``column`` reached ``target``.
+
+    Complements :func:`target_hit_rate`: two channels can hit a goal on half
+    their days, but one doing it in a single run is more consistent than one
+    scattering hits. Gains come from :func:`add_daily_gains`, so the first
+    row never counts. Rows are assumed to be one per calendar day; use
+    :func:`fill_missing_dates` first if the export has gaps.
+
+    Raises:
+        ValueError: as for :func:`days_meeting_target`.
+    """
+    if target < 0:
+        raise ValueError("target must be non-negative")
+    if column not in ("new_subscribers", "new_watch_hours"):
+        raise ValueError(f"unknown gain column: {column}")
+    gains = add_daily_gains(df).iloc[1:]
+    best = current = 0
+    for value in gains[column]:
+        current = current + 1 if value >= target else 0
+        best = max(best, current)
+    return best
