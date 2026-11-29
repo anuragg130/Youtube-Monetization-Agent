@@ -334,3 +334,28 @@ def top_videos_view_share(videos: Iterable[Mapping[str, object]], n: int = 3) ->
         return 0.0
     top = sum(sorted(views, reverse=True)[:n])
     return round(top / total * 100, 2)
+
+
+def view_share_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[str, float]:
+    """Return a ``{title: percent_of_total_views}`` mapping for every video.
+
+    The per-video breakdown behind :func:`top_videos_view_share`: values
+    are rounded to two decimals and sum to roughly 100. Each item needs
+    ``title`` and ``views`` keys. All shares are 0.0 when there are no views.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if titles repeat or any view count is negative.
+    """
+    views: Dict[str, int] = {}
+    for video in videos:
+        title = str(video["title"])
+        if title in views:
+            raise ValueError(f"duplicate video title: {title!r}")
+        if video["views"] < 0:
+            raise ValueError("view counts must be non-negative")
+        views[title] = video["views"]
+    total = sum(views.values())
+    if total == 0:
+        return {title: 0.0 for title in views}
+    return {title: round(count / total * 100, 2) for title, count in views.items()}
