@@ -253,6 +253,21 @@ print(days_for_revenue_share([1.0, 1.0, 8.0]))  # 1 day earned half the revenue
 print(next_milestone_date(750, 20, today=datetime.date(2026, 1, 1)))  # 2026-01-14
 ```
 
+Spell out what is still missing, plan a Shorts push against a deadline,
+and check how even daily growth and revenue are:
+
+```python
+from ytagent.eligibility import missing_requirements
+from ytagent.growth import daily_gain_percentile
+from ytagent.revenue import revenue_gini
+from ytagent.shorts import shorts_views_needed_per_day
+
+print(missing_requirements(800, 4500))  # ['200 more subscribers']
+print(shorts_views_needed_per_day(8_000_000, 20))  # 100000
+print(daily_gain_percentile([0, 10, 30, 35, 85], 75))  # 20
+print(revenue_gini([0.0, 0.0, 0.0, 10.0]))  # 0.75 -> one day earned it all
+```
+
 ## Command line
 
 ```bash
