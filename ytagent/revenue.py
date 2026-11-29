@@ -519,3 +519,25 @@ def days_for_revenue_share(daily_revenues: Sequence[float], share: float = 50.0)
         if running >= needed - 1e-9:
             return count
     return len(daily_revenues)
+
+
+def revenue_gini(revenues: Sequence[float]) -> float:
+    """Return the Gini coefficient of revenue across days or videos.
+
+    ``0.0`` means income is spread perfectly evenly; values near ``1.0``
+    mean almost everything came from a single day or video. Where
+    :func:`days_for_revenue_share` counts days, this gives one comparable
+    score. Rounded to three decimals; an empty or all-zero series gives 0.0.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in revenues):
+        raise ValueError("revenues must be non-negative")
+    total = sum(revenues)
+    if not revenues or total == 0:
+        return 0.0
+    ordered = sorted(revenues)
+    n = len(ordered)
+    weighted = sum(rank * amount for rank, amount in enumerate(ordered, start=1))
+    return round((2 * weighted) / (n * total) - (n + 1) / n, 3)
