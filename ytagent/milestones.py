@@ -1,4 +1,5 @@
 """Subscriber milestones that creators commonly track."""
+import datetime
 import math
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -106,3 +107,20 @@ def milestone_days(daily_subscribers: Sequence[int]) -> Dict[int, int]:
                 reached[milestone] = day
             high = count
     return reached
+
+
+def next_milestone_date(
+    subscribers: int, subs_per_day: float, today: Optional[datetime.date] = None
+) -> Optional[datetime.date]:
+    """Return the calendar date the next milestone is reached at a steady pace.
+
+    Builds on :func:`days_to_next_milestone`; ``today`` defaults to the
+    current date. Returns ``None`` when no milestone remains or growth is not
+    positive. For example 750 subscribers at 20/day starting 2026-01-01 hit
+    1,000 on 2026-01-14.
+    """
+    days = days_to_next_milestone(subscribers, subs_per_day)
+    if days is None:
+        return None
+    start = today if today is not None else datetime.date.today()
+    return start + datetime.timedelta(days=days)
