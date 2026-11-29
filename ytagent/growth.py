@@ -498,3 +498,22 @@ def longest_flat_streak(counts: Sequence[float]) -> int:
         current = current + 1 if change == 0 else 0
         best = max(best, current)
     return best
+
+
+def daily_gain_percentile(counts: Sequence[float], percentile: float) -> float:
+    """Return the given percentile of day-over-day gains (nearest-rank).
+
+    ``percentile=90`` answers "how big is a good day?", while a low
+    percentile shows how bad a typical slow day gets. For example the gains
+    of ``[0, 10, 30, 35, 85]`` are ``[10, 20, 5, 50]`` and the 75th
+    percentile is ``20``.
+
+    Raises:
+        ValueError: if fewer than two values are given or ``percentile`` is
+            outside 0-100.
+    """
+    if not 0 <= percentile <= 100:
+        raise ValueError("percentile must be between 0 and 100")
+    gains = sorted(daily_changes(counts))
+    rank = max(1, math.ceil(percentile / 100 * len(gains)))
+    return gains[rank - 1]
