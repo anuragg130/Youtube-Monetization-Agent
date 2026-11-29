@@ -235,6 +235,24 @@ print(trailing_revenue_totals([1.0, 2.0, 3.0, 4.0], window=2))  # [3.0, 5.0, 7.0
 print(revenue_volatility([8.0, 10.0, 12.0]))  # 20.0
 ```
 
+Find which uploads convert viewers into subscribers, how concentrated
+earnings are, and when the next subscriber milestone lands:
+
+```python
+import datetime
+from ytagent.engagement import conversion_rates_by_video
+from ytagent.milestones import next_milestone_date
+from ytagent.revenue import days_for_revenue_share
+
+videos = [
+    {"title": "Intro", "new_subscribers": 12, "views": 4000},
+    {"title": "Deep dive", "new_subscribers": 30, "views": 3000},
+]
+print(conversion_rates_by_video(videos))  # {'Intro': 3.0, 'Deep dive': 10.0}
+print(days_for_revenue_share([1.0, 1.0, 8.0]))  # 1 day earned half the revenue
+print(next_milestone_date(750, 20, today=datetime.date(2026, 1, 1)))  # 2026-01-14
+```
+
 ## Command line
 
 ```bash
