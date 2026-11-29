@@ -3,13 +3,14 @@
 Example::
 
     python -m ytagent.cli 710 2500 --subs-per-day 22.5 --hours-per-day 40
+    python -m ytagent.cli 710 2500 --deadline 60
 """
 import argparse
 from typing import List, Optional
 
 from ytagent.eligibility import is_eligible
 from ytagent.milestones import days_to_next_milestone, milestone_progress
-from ytagent.progress import days_to_eligibility, eligibility_gap, progress_percent
+from ytagent.progress import days_to_eligibility, eligibility_gap, progress_percent, required_daily_growth
 from ytagent.revenue import daily_revenue_needed, project_monthly_revenue
 from ytagent.shorts import days_to_shorts_eligibility, is_shorts_eligible, shorts_gap, shorts_pace_ratio
 
@@ -48,8 +49,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--revenue-target", type=float, help="monthly revenue goal, for a daily pace check")
     parser.add_argument("--earned", type=float, default=0.0, help="revenue earned so far this month")
     parser.add_argument("--days-left", type=int, default=30, help="days remaining in the month")
+    parser.add_argument(
+        "--deadline", type=int, metavar="DAYS", help="show the daily growth needed to qualify within DAYS"
+    )
     args = parser.parse_args(argv)
+    if args.deadline is not None and args.deadline < 1:
+        parser.error("--deadline must be at least 1")
     print(build_report(args.subscribers, args.watch_hours, args.subs_per_day, args.hours_per_day))
+    if args.deadline is not None and not is_eligible(args.subscribers, args.watch_hours):
+        pace = required_daily_growth(args.subscribers, args.watch_hours, args.deadline)
+        print(
+            f"To qualify in {args.deadline} days: {pace['subs_per_day']} subs/day, "
+            f"{pace['watch_hours_per_day']} watch hours/day"
+        )
     if args.shorts_views is not None:
         if is_shorts_eligible(args.subscribers, args.shorts_views):
             print("Shorts route: eligible")

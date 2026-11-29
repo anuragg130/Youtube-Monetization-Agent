@@ -256,6 +256,10 @@ python -m ytagent.cli 1200 100 --shorts-views 8000000 --shorts-views-per-day 100
 python -m ytagent.cli 1500 4200 --revenue-target 500 --earned 320 --days-left 9
 # Eligible for the YouTube Partner Program.
 # Revenue target: $20.00/day needed over 9 days
+
+python -m ytagent.cli 710 2500 --deadline 60
+# ...
+# To qualify in 60 days: 4.83 subs/day, 25.0 watch hours/day
 ```
 
 ## Running tests

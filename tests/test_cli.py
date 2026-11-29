@@ -1,3 +1,5 @@
+import pytest
+
 from ytagent.cli import build_report, main
 
 
@@ -74,3 +76,18 @@ def test_main_reports_shorts_pace(capsys):
     assert "Shorts 90-day pace: 0.50x (below sustaining pace)" in capsys.readouterr().out
     main(["1200", "100", "--shorts-views", "12000000"])
     assert "Shorts 90-day pace: 1.20x (sustaining)" in capsys.readouterr().out
+
+
+def test_deadline_prints_required_pace(capsys):
+    assert main(["710", "2500", "--deadline", "60"]) == 0
+    assert "To qualify in 60 days: 4.83 subs/day, 25.0 watch hours/day" in capsys.readouterr().out
+
+
+def test_deadline_skipped_when_already_eligible(capsys):
+    main(["1500", "4200", "--deadline", "30"])
+    assert "To qualify" not in capsys.readouterr().out
+
+
+def test_deadline_must_be_positive():
+    with pytest.raises(SystemExit):
+        main(["710", "2500", "--deadline", "0"])
