@@ -100,3 +100,21 @@ def shorts_pace_ratio(shorts_views_90d: int) -> float:
     needed_per_day = math.ceil(SHORTS_VIEWS_THRESHOLD / SHORTS_WINDOW_DAYS)
     current_per_day = shorts_views_90d / SHORTS_WINDOW_DAYS
     return round(current_per_day / needed_per_day, 2)
+
+
+def shorts_views_needed_per_day(shorts_views_90d: int, days: int) -> int:
+    """Return the extra Shorts views per day needed to hit 10M within ``days``.
+
+    Assumes the current 90-day total holds steady, so it is a lower bound
+    when older views are about to age out. Returns 0 once the threshold is
+    already met.
+
+    Raises:
+        ValueError: if ``shorts_views_90d`` is negative or ``days`` is not positive.
+    """
+    if shorts_views_90d < 0:
+        raise ValueError("shorts views must be non-negative")
+    if days <= 0:
+        raise ValueError("days must be positive")
+    remaining = max(0, SHORTS_VIEWS_THRESHOLD - shorts_views_90d)
+    return math.ceil(remaining / days)
