@@ -359,3 +359,24 @@ def view_share_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[str, flo
     if total == 0:
         return {title: 0.0 for title in views}
     return {title: round(count / total * 100, 2) for title, count in views.items()}
+
+
+def conversion_rates_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[str, float]:
+    """Return a ``{title: subscribers_per_1000_views}`` mapping for every video.
+
+    Shows which uploads actually grow the channel rather than just collecting
+    views. Each item needs ``title``, ``new_subscribers`` and ``views`` keys;
+    rates come from :func:`subscriber_conversion_rate`, so videos with no
+    views map to 0.0.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if titles repeat or any count is negative.
+    """
+    rates: Dict[str, float] = {}
+    for video in videos:
+        title = str(video["title"])
+        if title in rates:
+            raise ValueError(f"duplicate video title: {title!r}")
+        rates[title] = subscriber_conversion_rate(video["new_subscribers"], video["views"])
+    return rates
