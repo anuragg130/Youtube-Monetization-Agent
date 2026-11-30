@@ -541,3 +541,23 @@ def revenue_gini(revenues: Sequence[float]) -> float:
     n = len(ordered)
     weighted = sum(rank * amount for rank, amount in enumerate(ordered, start=1))
     return round((2 * weighted) / (n * total) - (n + 1) / n, 3)
+
+
+def period_over_period_revenue_change(daily_revenues: Sequence[float], window: int = 28) -> float:
+    """Return the percentage change between the last two ``window``-day periods.
+
+    Compares the revenue of the most recent ``window`` days with the
+    ``window`` days before it, matching YouTube Studio's "vs previous 28
+    days" comparison. ``[1, 1, 2, 2]`` with ``window=2`` gives ``100.0``.
+    Built on :func:`trailing_revenue_totals` and :func:`revenue_change_percent`.
+
+    Raises:
+        ValueError: if there are fewer than ``2 * window`` days, any amount is
+            negative, or the earlier period earned nothing.
+    """
+    if window < 1:
+        raise ValueError("window must be at least 1")
+    if len(daily_revenues) < 2 * window:
+        raise ValueError(f"need at least {2 * window} days of revenue")
+    totals = trailing_revenue_totals(daily_revenues, window)
+    return revenue_change_percent(totals[-1 - window], totals[-1])
