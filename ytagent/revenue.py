@@ -561,3 +561,30 @@ def period_over_period_revenue_change(daily_revenues: Sequence[float], window: i
         raise ValueError(f"need at least {2 * window} days of revenue")
     totals = trailing_revenue_totals(daily_revenues, window)
     return revenue_change_percent(totals[-1 - window], totals[-1])
+
+
+def max_revenue_drawdown(daily_revenues: Sequence[float], window: int = 7) -> float:
+    """Return the largest peak-to-trough drop in rolling revenue, as a percentage.
+
+    Rolling ``window``-day totals from :func:`trailing_revenue_totals` smooth
+    out single slow days, then the deepest fall from any earlier peak is
+    reported. ``[5, 5, 1, 1, 4, 4]`` with ``window=2`` peaks at 10.0, bottoms
+    at 2.0 and gives ``80.0``. A series that never declines, or has fewer than
+    ``window`` days, gives ``0.0``.
+
+    Raises:
+        ValueError: if ``window`` is below 1 or any amount is negative.
+    """
+    if window < 1:
+        raise ValueError("window must be at least 1")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    if len(daily_revenues) < window:
+        return 0.0
+    peak = 0.0
+    worst = 0.0
+    for total in trailing_revenue_totals(daily_revenues, window):
+        peak = max(peak, total)
+        if peak > 0:
+            worst = max(worst, (peak - total) / peak * 100)
+    return round(worst, 2)
