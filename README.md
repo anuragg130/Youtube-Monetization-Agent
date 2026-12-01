@@ -268,6 +268,17 @@ print(daily_gain_percentile([0, 10, 30, 35, 85], 75))  # 20
 print(revenue_gini([0.0, 0.0, 0.0, 10.0]))  # 0.75 -> one day earned it all
 ```
 
+Compare the latest period with the one before it, the way YouTube Studio's
+"vs previous 28 days" does, and see how far rolling revenue has fallen from
+its best stretch:
+
+```python
+from ytagent.revenue import max_revenue_drawdown, period_over_period_revenue_change
+
+print(period_over_period_revenue_change([1, 1, 2, 2], window=2))  # 100.0
+print(max_revenue_drawdown([5, 5, 1, 1, 4, 4], window=2))  # 80.0
+```
+
 ## Command line
 
 ```bash
