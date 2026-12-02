@@ -380,3 +380,23 @@ def conversion_rates_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[st
             raise ValueError(f"duplicate video title: {title!r}")
         rates[title] = subscriber_conversion_rate(video["new_subscribers"], video["views"])
     return rates
+
+
+def engagement_rate_spread(videos: Iterable[Mapping[str, object]]) -> float:
+    """Return the gap in percentage points between the best and worst video.
+
+    Uses :func:`engagement_rates_by_video` and ignores videos with no views,
+    so unreleased uploads don't drag the minimum to zero. A wide spread means
+    engagement depends heavily on topic or format. Returns 0.0 when fewer
+    than two videos have views.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if titles repeat or any count is negative.
+    """
+    videos = list(videos)
+    rates = engagement_rates_by_video(videos)
+    viewed = [rates[str(video["title"])] for video in videos if video["views"] > 0]
+    if len(viewed) < 2:
+        return 0.0
+    return round(max(viewed) - min(viewed), 2)
