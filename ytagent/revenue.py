@@ -588,3 +588,22 @@ def max_revenue_drawdown(daily_revenues: Sequence[float], window: int = 7) -> fl
         if peak > 0:
             worst = max(worst, (peak - total) / peak * 100)
     return round(worst, 2)
+
+
+def average_earning_day_revenue(daily_revenues: Sequence[float]) -> float:
+    """Return the mean revenue on days that earned anything.
+
+    Complements :func:`earning_day_share`: a channel earning only on upload
+    days can have a low overall daily average while each earning day is
+    strong. ``[0.0, 4.0, 0.0, 6.0]`` gives ``5.0``. A series with no earning
+    days gives ``0.0``.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    earning = [float(amount) for amount in daily_revenues if amount > 0]
+    if not earning:
+        return 0.0
+    return round(sum(earning) / len(earning), 2)
