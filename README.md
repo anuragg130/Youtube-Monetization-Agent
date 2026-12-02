@@ -279,6 +279,18 @@ print(period_over_period_revenue_change([1, 1, 2, 2], window=2))  # 100.0
 print(max_revenue_drawdown([5, 5, 1, 1, 4, 4], window=2))  # 80.0
 ```
 
+`average_earning_day_revenue` averages only the days that earned anything,
+so channels that earn mainly on upload days can see how strong those days
+are. Combined with `earning_day_share` it reconstructs the overall total:
+
+```python
+from ytagent.revenue import average_earning_day_revenue, earning_day_share
+
+daily = [0.0, 4.0, 0.0, 6.0]
+print(average_earning_day_revenue(daily))  # 5.0
+print(earning_day_share(daily))  # 50.0
+```
+
 ## Command line
 
 ```bash
