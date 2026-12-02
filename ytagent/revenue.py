@@ -607,3 +607,22 @@ def average_earning_day_revenue(daily_revenues: Sequence[float]) -> float:
     if not earning:
         return 0.0
     return round(sum(earning) / len(earning), 2)
+
+
+def longest_dry_streak(daily_revenues: Sequence[float]) -> int:
+    """Return the longest run of consecutive days that earned nothing.
+
+    The counterpart of :func:`longest_earning_streak`: a long dry spell
+    usually means uploads paused or a video lost its monetization.
+    ``[3.0, 0.0, 0.0, 2.0, 0.0]`` gives ``2``. An empty series gives ``0``.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    longest = current = 0
+    for amount in daily_revenues:
+        current = current + 1 if amount == 0 else 0
+        longest = max(longest, current)
+    return longest
