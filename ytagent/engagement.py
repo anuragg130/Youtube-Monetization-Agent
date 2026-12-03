@@ -400,3 +400,25 @@ def engagement_rate_spread(videos: Iterable[Mapping[str, object]]) -> float:
     if len(viewed) < 2:
         return 0.0
     return round(max(viewed) - min(viewed), 2)
+
+
+def median_conversion_rate(videos: Iterable[Mapping[str, object]]) -> float:
+    """Return the median subscribers gained per 1,000 views, skipping unviewed videos.
+
+    The typical-video counterpart to :func:`conversion_rates_by_video`: one
+    breakout upload that pulls in thousands of subscribers won't inflate it.
+    Each item needs ``new_subscribers`` and ``views`` keys. Returns 0.0 when
+    no video has any views.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if any count is negative.
+    """
+    rates = [
+        subscriber_conversion_rate(video["new_subscribers"], video["views"])
+        for video in videos
+        if video["views"] > 0
+    ]
+    if not rates:
+        return 0.0
+    return round(statistics.median(rates), 2)
