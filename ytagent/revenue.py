@@ -626,3 +626,18 @@ def longest_dry_streak(daily_revenues: Sequence[float]) -> int:
         current = current + 1 if amount == 0 else 0
         longest = max(longest, current)
     return longest
+
+
+def dry_day_indices(daily_revenues: Sequence[float]) -> List[int]:
+    """Return the zero-based positions of days that earned nothing.
+
+    Pairs with :func:`longest_dry_streak` and :func:`earning_day_share` by
+    pointing at *which* days were dry, so they can be matched against upload
+    gaps or demonetization notices. ``[3.0, 0.0, 2.0, 0.0]`` gives ``[1, 3]``.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    return [index for index, amount in enumerate(daily_revenues) if amount == 0]
