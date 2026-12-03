@@ -422,3 +422,24 @@ def median_conversion_rate(videos: Iterable[Mapping[str, object]]) -> float:
     if not rates:
         return 0.0
     return round(statistics.median(rates), 2)
+
+
+def top_videos_by_conversion(videos: Iterable[Mapping[str, object]], n: int = 3) -> List[Tuple[str, float]]:
+    """Return the ``n`` best subscriber-converting videos as ``(title, rate)`` pairs.
+
+    Rates are subscribers gained per 1,000 views from
+    :func:`subscriber_conversion_rate`. Videos with no views are skipped so an
+    unreleased upload can't appear in the ranking; ties keep input order.
+
+    Raises:
+        ValueError: if ``n`` is less than 1 or any count is negative.
+        KeyError: if a video is missing a required key.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    scored = [
+        (str(video["title"]), subscriber_conversion_rate(video["new_subscribers"], video["views"]))
+        for video in videos
+        if video["views"] > 0
+    ]
+    return sorted(scored, key=lambda item: item[1], reverse=True)[:n]
