@@ -641,3 +641,24 @@ def dry_day_indices(daily_revenues: Sequence[float]) -> List[int]:
     if any(amount < 0 for amount in daily_revenues):
         raise ValueError("daily revenues must be non-negative")
     return [index for index, amount in enumerate(daily_revenues) if amount == 0]
+
+
+def days_since_last_earning(daily_revenues: Sequence[float]) -> Optional[int]:
+    """Return how many days have passed since the channel last earned revenue.
+
+    Counts back from the final day of the series to the most recent day with
+    revenue above zero, so ``0`` means the latest day earned something.
+    ``[3.0, 0.0, 0.0]`` gives ``2`` and ``[0.0, 4.0]`` gives ``0``. Returns
+    ``None`` when no day in the series earned anything (including an empty
+    series). Useful alongside :func:`dry_day_indices` to spot a dry spell
+    that is still ongoing.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    for offset, amount in enumerate(reversed(daily_revenues)):
+        if amount > 0:
+            return offset
+    return None
