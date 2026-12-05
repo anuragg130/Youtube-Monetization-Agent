@@ -364,3 +364,33 @@ def target_shortfall(df: pd.DataFrame, target: float, column: str = "new_subscri
         raise ValueError(f"unknown gain column: {column}")
     gains = add_daily_gains(df).iloc[1:][column]
     return float((target - gains).clip(lower=0).sum())
+
+
+def target_hit_rate_by_weekday(
+    df: pd.DataFrame, target: float, column: str = "new_subscribers"
+) -> pd.Series:
+    """Return, per weekday, the percentage of days whose gain reached ``target``.
+
+    Combines :func:`target_hit_rate` with :func:`average_gain_by_weekday`:
+    rather than the mean gain, it shows how reliably each day of the week
+    meets the goal, which is less swayed by a single viral day. The first row
+    is skipped because it has no prior day. The result is indexed by weekday
+    name in calendar order, with weekdays absent from the export left out,
+    and values are rounded to two decimals.
+
+    Raises:
+        ValueError: if a required column is missing, ``column`` is not a gain
+            column, ``target`` is negative, or there are fewer than two rows.
+    """
+    if target < 0:
+        raise ValueError("target must be non-negative")
+    if column not in ("new_subscribers", "new_watch_hours"):
+        raise ValueError("column must be 'new_subscribers' or 'new_watch_hours'")
+    gains = add_daily_gains(df)
+    if len(gains) < 2:
+        raise ValueError("need at least two rows")
+    gains = gains.iloc[1:]
+    hit = (gains[column] >= target).astype(float)
+    rates = hit.groupby(gains["date"].dt.day_name()).mean() * 100
+    order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    return rates.reindex([day for day in order if day in rates.index]).round(2)
