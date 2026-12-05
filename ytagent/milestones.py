@@ -124,3 +124,19 @@ def next_milestone_date(
         return None
     start = today if today is not None else datetime.date.today()
     return start + datetime.timedelta(days=days)
+
+
+def subscribers_to_next_milestone(subscribers: int) -> Optional[int]:
+    """Return how many more subscribers are needed to hit :func:`next_milestone`.
+
+    750 subscribers are ``250`` short of 1,000; exactly 1,000 counts as
+    reached, so the gap is measured to 10,000 (``9000``). Returns ``None``
+    once every milestone in :data:`MILESTONES` is passed.
+
+    Raises:
+        ValueError: if ``subscribers`` is negative.
+    """
+    target = next_milestone(subscribers)
+    if target is None:
+        return None
+    return target - subscribers
