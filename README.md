@@ -352,6 +352,39 @@ df = pd.DataFrame({
 print(target_hit_rate_by_weekday(df, 8)["Friday"])  # 50.0
 ```
 
+### Weakest uploads, weekend lift and income mix
+
+`bottom_videos_by_engagement` is the counterpart of `top_videos_by_engagement`
+(videos with no views are skipped), `weekend_vs_weekday_gain` compares the
+average daily gain on Saturdays and Sundays with the rest of the week, and
+`revenue_diversification` scores how evenly earnings are spread across
+sources (0 = a single source):
+
+```python
+import pandas as pd
+
+from ytagent.engagement import bottom_videos_by_engagement
+from ytagent.frame import weekend_vs_weekday_gain
+from ytagent.revenue import revenue_diversification
+
+videos = [
+    {"title": "Intro", "likes": 40, "comments": 10, "views": 1000},
+    {"title": "Vlog", "likes": 6, "comments": 2, "views": 800},
+    {"title": "Tutorial", "likes": 90, "comments": 30, "views": 2000},
+]
+print(bottom_videos_by_engagement(videos, n=2))  # [('Vlog', 1.0), ('Intro', 5.0)]
+
+df = pd.DataFrame({
+    "date": pd.date_range("2026-11-27", periods=5),  # Friday to Tuesday
+    "subscribers": [100, 130, 160, 180, 200],
+    "watch_hours": [0.0, 1.0, 2.0, 3.0, 4.0],
+})
+print(weekend_vs_weekday_gain(df))
+# {'weekday': 20.0, 'weekend': 30.0, 'weekend_lift_percent': 50.0}
+
+print(revenue_diversification({"ads": 300.0, "memberships": 100.0}))  # 0.375
+```
+
 ## Command line
 
 ```bash
@@ -377,6 +410,10 @@ python -m ytagent.cli 1500 4200 --revenue-target 500 --earned 320 --days-left 9
 python -m ytagent.cli 710 2500 --deadline 60
 # ...
 # To qualify in 60 days: 4.83 subs/day, 25.0 watch hours/day
+
+python -m ytagent.cli 1200 100 --shorts-views 4000000 --shorts-deadline 30
+# ...
+# Shorts views to reach 10M in 30 days: 200,000/day
 ```
 
 ## Running tests
