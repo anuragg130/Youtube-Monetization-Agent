@@ -517,3 +517,24 @@ def daily_gain_percentile(counts: Sequence[float], percentile: float) -> float:
     gains = sorted(daily_changes(counts))
     rank = max(1, math.ceil(percentile / 100 * len(gains)))
     return gains[rank - 1]
+
+
+def top_days_gain_share(counts: Sequence[float], n: int = 1) -> float:
+    """Return the percentage of all positive daily gains made on the best ``n`` days.
+
+    A high share means growth came from a few spikes (a viral upload or a
+    shout-out) rather than steady accumulation. Losing days are ignored, so
+    the gains of ``[100, 110, 200, 205, 215]`` are ``[10, 90, 5, 10]`` and
+    the best day holds ``78.26`` percent of them. Returns 0.0 when no day
+    gained anything.
+
+    Raises:
+        ValueError: if ``n`` is less than 1 or fewer than two values are given.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    gains = sorted((change for change in daily_changes(counts) if change > 0), reverse=True)
+    total = sum(gains)
+    if total == 0:
+        return 0.0
+    return round(sum(gains[:n]) / total * 100, 2)
