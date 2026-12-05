@@ -187,6 +187,29 @@ def revenue_share_by_source(revenues: Mapping[str, float]) -> Dict[str, float]:
     return dict(sorted(shares.items(), key=lambda item: (-item[1], item[0])))
 
 
+def revenue_diversification(revenues: Mapping[str, float]) -> float:
+    """Return how evenly earnings are spread across revenue sources, from 0 to 1.
+
+    Computed as ``1 - HHI`` where HHI is the Herfindahl-Hirschman index (the
+    sum of squared shares) of the amounts in ``revenues``. A channel living
+    entirely on ads scores ``0.0``; two equal sources score ``0.5`` and four
+    equal sources ``0.75``. Pairs with :func:`revenue_share_by_source`. An
+    all-zero total gives 0.0. Rounded to four decimals.
+
+    Raises:
+        ValueError: if ``revenues`` is empty or any amount is negative.
+    """
+    if not revenues:
+        raise ValueError("revenues must not be empty")
+    if any(amount < 0 for amount in revenues.values()):
+        raise ValueError("revenue amounts must be non-negative")
+    total = sum(revenues.values())
+    if total == 0:
+        return 0.0
+    hhi = sum((amount / total) ** 2 for amount in revenues.values())
+    return round(1 - hhi, 4)
+
+
 def revenue_per_watch_hour(revenue: float, watch_hours: float) -> float:
     """Return earnings per hour of watch time, rounded to cents.
 
