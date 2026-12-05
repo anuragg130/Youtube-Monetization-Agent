@@ -4,6 +4,7 @@ Example::
 
     python -m ytagent.cli 710 2500 --subs-per-day 22.5 --hours-per-day 40
     python -m ytagent.cli 710 2500 --deadline 60
+    python -m ytagent.cli 1200 100 --shorts-views 4000000 --shorts-deadline 30
 """
 import argparse
 from typing import List, Optional
@@ -12,7 +13,13 @@ from ytagent.eligibility import is_eligible
 from ytagent.milestones import days_to_next_milestone, milestone_progress
 from ytagent.progress import days_to_eligibility, eligibility_gap, progress_percent, required_daily_growth
 from ytagent.revenue import daily_revenue_needed, project_monthly_revenue
-from ytagent.shorts import days_to_shorts_eligibility, is_shorts_eligible, shorts_gap, shorts_pace_ratio
+from ytagent.shorts import (
+    days_to_shorts_eligibility,
+    is_shorts_eligible,
+    shorts_gap,
+    shorts_pace_ratio,
+    shorts_views_needed_per_day,
+)
 
 
 def build_report(subscribers: int, watch_hours: float, subs_per_day: float = 0.0, hours_per_day: float = 0.0) -> str:
@@ -45,6 +52,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument(
         "--shorts-views-per-day", type=float, default=0.0, help="daily Shorts views, for a Shorts-route ETA"
     )
+    parser.add_argument(
+        "--shorts-deadline",
+        type=int,
+        metavar="DAYS",
+        help="with --shorts-views, show the daily Shorts views needed to reach 10M within DAYS",
+    )
     parser.add_argument("--milestone", action="store_true", help="also report the next subscriber milestone")
     parser.add_argument("--revenue-target", type=float, help="monthly revenue goal, for a daily pace check")
     parser.add_argument("--earned", type=float, default=0.0, help="revenue earned so far this month")
@@ -55,6 +68,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
     if args.deadline is not None and args.deadline < 1:
         parser.error("--deadline must be at least 1")
+    if args.shorts_deadline is not None and args.shorts_deadline < 1:
+        parser.error("--shorts-deadline must be at least 1")
     print(build_report(args.subscribers, args.watch_hours, args.subs_per_day, args.hours_per_day))
     if args.deadline is not None and not is_eligible(args.subscribers, args.watch_hours):
         pace = required_daily_growth(args.subscribers, args.watch_hours, args.deadline)
@@ -73,6 +88,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                     args.subscribers, args.shorts_views, args.subs_per_day, args.shorts_views_per_day
                 )
                 print("Shorts route ETA: never at current rates" if days is None else f"Shorts route ETA: {days} days")
+            if args.shorts_deadline is not None:
+                per_day = shorts_views_needed_per_day(args.shorts_views, args.shorts_deadline)
+                print(f"Shorts views to reach 10M in {args.shorts_deadline} days: {per_day:,}/day")
         ratio = shorts_pace_ratio(args.shorts_views)
         status = "sustaining" if ratio >= 1 else "below sustaining pace"
         print(f"Shorts 90-day pace: {ratio:.2f}x ({status})")

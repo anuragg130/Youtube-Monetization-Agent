@@ -91,3 +91,18 @@ def test_deadline_skipped_when_already_eligible(capsys):
 def test_deadline_must_be_positive():
     with pytest.raises(SystemExit):
         main(["710", "2500", "--deadline", "0"])
+
+
+def test_shorts_deadline_prints_daily_views_needed(capsys):
+    main(["1200", "100", "--shorts-views", "4000000", "--shorts-deadline", "30"])
+    assert "Shorts views to reach 10M in 30 days: 200,000/day" in capsys.readouterr().out
+
+
+def test_shorts_deadline_skipped_when_shorts_eligible(capsys):
+    main(["1200", "100", "--shorts-views", "12000000", "--shorts-deadline", "30"])
+    assert "to reach 10M" not in capsys.readouterr().out
+
+
+def test_shorts_deadline_must_be_positive():
+    with pytest.raises(SystemExit):
+        main(["1200", "100", "--shorts-views", "4000000", "--shorts-deadline", "0"])
