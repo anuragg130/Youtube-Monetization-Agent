@@ -662,3 +662,31 @@ def days_since_last_earning(daily_revenues: Sequence[float]) -> Optional[int]:
         if amount > 0:
             return offset
     return None
+
+
+def earning_streaks(daily_revenues: Sequence[float], threshold: float = 0.01) -> List[int]:
+    """Return the length of every run of consecutive days earning ``threshold`` or more.
+
+    Where :func:`longest_earning_streak` keeps only the best run, this lists
+    each one in order so their typical length can be inspected:
+    ``[3.0, 0.0, 2.0, 4.5, 0.0, 1.0]`` gives ``[1, 2, 1]``. A series with no
+    earning days (or an empty series) gives ``[]``.
+
+    Raises:
+        ValueError: if ``threshold`` is negative or any amount is negative.
+    """
+    if threshold < 0:
+        raise ValueError("threshold must be non-negative")
+    streaks: List[int] = []
+    current = 0
+    for amount in daily_revenues:
+        if amount < 0:
+            raise ValueError("daily revenues must be non-negative")
+        if amount >= threshold:
+            current += 1
+        elif current:
+            streaks.append(current)
+            current = 0
+    if current:
+        streaks.append(current)
+    return streaks
