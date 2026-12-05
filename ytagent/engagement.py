@@ -171,6 +171,29 @@ def top_videos_by_engagement(videos: Iterable[Mapping[str, object]], n: int = 3)
     return sorted(scored, key=lambda item: item[1], reverse=True)[:n]
 
 
+def bottom_videos_by_engagement(
+    videos: Iterable[Mapping[str, object]], n: int = 3
+) -> List[Tuple[str, float]]:
+    """Return the ``n`` least engaging videos as ``(title, engagement_rate)`` pairs.
+
+    The counterpart to :func:`top_videos_by_engagement`, sorted lowest first.
+    Videos with no views are skipped because their rate says nothing about
+    how the audience responded; ties keep their input order.
+
+    Raises:
+        ValueError: if ``n`` is less than 1 or any count is negative.
+        KeyError: if a video is missing a required key.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    scored = [
+        (str(video["title"]), engagement_rate(video["likes"], video["comments"], video["views"]))
+        for video in videos
+        if video["views"] > 0
+    ]
+    return sorted(scored, key=lambda item: item[1])[:n]
+
+
 def underperforming_videos(
     videos: Iterable[Mapping[str, object]], threshold: float = 0.5
 ) -> List[Tuple[str, float]]:
