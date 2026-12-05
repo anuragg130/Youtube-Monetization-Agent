@@ -291,6 +291,36 @@ print(average_earning_day_revenue(daily))  # 5.0
 print(earning_day_share(daily))  # 50.0
 ```
 
+### Spikes, streaks and shortfalls
+
+Check whether growth came from a few spike days, how earning days cluster,
+and how far behind a daily goal the channel is:
+
+```python
+import pandas as pd
+
+from ytagent.engagement import channel_conversion_rate
+from ytagent.frame import target_shortfall
+from ytagent.growth import top_days_gain_share
+from ytagent.milestones import subscribers_to_next_milestone
+from ytagent.revenue import earning_streaks
+
+print(top_days_gain_share([100, 110, 200, 205, 215]))  # 78.26
+print(earning_streaks([3.0, 0.0, 2.0, 4.5, 0.0, 1.0]))  # [1, 2, 1]
+print(subscribers_to_next_milestone(750))  # 250
+print(channel_conversion_rate([
+    {"new_subscribers": 90, "views": 9000},
+    {"new_subscribers": 10, "views": 1000},
+]))  # 10.0
+
+df = pd.DataFrame({
+    "date": ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04"],
+    "subscribers": [100, 110, 130, 155],
+    "watch_hours": [10.0, 12.5, 16.0, 21.0],
+})
+print(target_shortfall(df, 20))  # 10.0
+```
+
 ## Command line
 
 ```bash
