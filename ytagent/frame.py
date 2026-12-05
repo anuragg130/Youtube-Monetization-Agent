@@ -345,3 +345,22 @@ def longest_target_streak(df: pd.DataFrame, target: float, column: str = "new_su
         current = current + 1 if value >= target else 0
         best = max(best, current)
     return best
+
+
+def target_shortfall(df: pd.DataFrame, target: float, column: str = "new_subscribers") -> float:
+    """Return the total amount by which daily gains in ``column`` missed ``target``.
+
+    Where :func:`target_hit_rate` only counts misses, this weighs them: a day
+    gaining 10 against a target of 20 adds 10, while days at or above the
+    target add nothing. Gains come from :func:`add_daily_gains`, so the first
+    row never counts. Useful for "how far behind plan are we?" reporting.
+
+    Raises:
+        ValueError: as for :func:`days_meeting_target`.
+    """
+    if target < 0:
+        raise ValueError("target must be non-negative")
+    if column not in ("new_subscribers", "new_watch_hours"):
+        raise ValueError(f"unknown gain column: {column}")
+    gains = add_daily_gains(df).iloc[1:][column]
+    return float((target - gains).clip(lower=0).sum())
