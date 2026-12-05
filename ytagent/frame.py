@@ -394,3 +394,33 @@ def target_hit_rate_by_weekday(
     rates = hit.groupby(gains["date"].dt.day_name()).mean() * 100
     order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     return rates.reindex([day for day in order if day in rates.index]).round(2)
+
+
+def weekend_vs_weekday_gain(df: pd.DataFrame, column: str = "new_subscribers") -> Dict[str, float]:
+    """Compare the mean daily gain on weekends with that on weekdays.
+
+    Returns ``{"weekday": ..., "weekend": ..., "weekend_lift_percent": ...}``
+    where the lift is how much higher (or, if negative, lower) the weekend
+    average is than the weekday one. Like :func:`average_gain_by_weekday`,
+    the first row is skipped because it has no prior day. A side with no
+    days averages 0.0, and the lift is 0.0 when the weekday average is 0.
+
+    Raises:
+        ValueError: if a required column is missing, ``column`` is not a gain
+            column, or there are fewer than two rows.
+    """
+    if column not in ("new_subscribers", "new_watch_hours"):
+        raise ValueError("column must be 'new_subscribers' or 'new_watch_hours'")
+    gains = add_daily_gains(df)
+    if len(gains) < 2:
+        raise ValueError("need at least two rows")
+    gains = gains.iloc[1:]
+    is_weekend = gains["date"].dt.dayofweek >= 5
+    weekday = float(gains.loc[~is_weekend, column].mean()) if (~is_weekend).any() else 0.0
+    weekend = float(gains.loc[is_weekend, column].mean()) if is_weekend.any() else 0.0
+    lift = (weekend - weekday) / weekday * 100 if weekday else 0.0
+    return {
+        "weekday": round(weekday, 2),
+        "weekend": round(weekend, 2),
+        "weekend_lift_percent": round(lift, 2),
+    }
