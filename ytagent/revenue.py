@@ -690,3 +690,25 @@ def earning_streaks(daily_revenues: Sequence[float], threshold: float = 0.01) ->
     if current:
         streaks.append(current)
     return streaks
+
+
+def top_revenue_day_indices(daily_revenues: Sequence[float], n: int = 3) -> List[int]:
+    """Return the positions of the ``n`` highest-earning days, best first.
+
+    Complements :func:`top_days_revenue_share`, which says *how much* the
+    spikes contribute, by saying *which* days they were so they can be
+    matched to uploads. Ties keep the earlier day first, days earning
+    nothing are never included, and ``n`` larger than the number of
+    earning days returns them all: ``[5.0, 0.0, 9.0, 5.0]`` with ``n=2``
+    gives ``[2, 0]``.
+
+    Raises:
+        ValueError: if ``n`` is below 1 or any amount is negative.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    earning = [index for index, amount in enumerate(daily_revenues) if amount > 0]
+    ranked = sorted(earning, key=lambda index: (-daily_revenues[index], index))
+    return ranked[:n]
