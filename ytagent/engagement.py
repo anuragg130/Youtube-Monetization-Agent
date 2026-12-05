@@ -445,6 +445,32 @@ def top_videos_by_conversion(videos: Iterable[Mapping[str, object]], n: int = 3)
     return sorted(scored, key=lambda item: item[1], reverse=True)[:n]
 
 
+def bottom_videos_by_conversion(
+    videos: Iterable[Mapping[str, object]], n: int = 3, min_views: int = 1
+) -> List[Tuple[str, float]]:
+    """Return the ``n`` weakest subscriber-converting videos as ``(title, rate)`` pairs.
+
+    The counterpart to :func:`top_videos_by_conversion`, for finding uploads
+    whose calls to action aren't landing. Videos with fewer than
+    ``min_views`` views are skipped, since a handful of views makes the
+    rate meaningless; ties keep input order.
+
+    Raises:
+        ValueError: if ``n`` or ``min_views`` is less than 1, or any count is negative.
+        KeyError: if a video is missing a required key.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    if min_views < 1:
+        raise ValueError("min_views must be at least 1")
+    scored = [
+        (str(video["title"]), subscriber_conversion_rate(video["new_subscribers"], video["views"]))
+        for video in videos
+        if video["views"] >= min_views
+    ]
+    return sorted(scored, key=lambda item: item[1])[:n]
+
+
 def channel_conversion_rate(videos: Iterable[Mapping[str, object]]) -> float:
     """Return the channel's view-weighted subscribers gained per 1,000 views.
 
