@@ -321,6 +321,37 @@ df = pd.DataFrame({
 print(target_shortfall(df, 20))  # 10.0
 ```
 
+### Weak spots and best days
+
+`bottom_videos_by_conversion` lists the uploads converting the fewest
+viewers into subscribers (ignoring videos below `min_views`),
+`top_revenue_day_indices` finds which days earned the most, and
+`target_hit_rate_by_weekday` shows how reliably each day of the week meets a
+daily gain goal:
+
+```python
+import pandas as pd
+
+from ytagent.engagement import bottom_videos_by_conversion
+from ytagent.frame import target_hit_rate_by_weekday
+from ytagent.revenue import top_revenue_day_indices
+
+videos = [
+    {"title": "a", "new_subscribers": 5, "views": 1000},
+    {"title": "b", "new_subscribers": 30, "views": 2000},
+    {"title": "d", "new_subscribers": 0, "views": 40},
+]
+print(bottom_videos_by_conversion(videos, n=2, min_views=500))  # [('a', 5.0), ('b', 15.0)]
+print(top_revenue_day_indices([5.0, 0.0, 9.0, 5.0], n=2))  # [2, 0]
+
+df = pd.DataFrame({
+    "date": pd.date_range("2026-01-01", periods=10),
+    "subscribers": [100, 110, 130, 155, 160, 170, 175, 190, 195, 225],
+    "watch_hours": [10.0] * 10,
+})
+print(target_hit_rate_by_weekday(df, 8)["Friday"])  # 50.0
+```
+
 ## Command line
 
 ```bash
