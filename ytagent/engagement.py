@@ -443,3 +443,24 @@ def top_videos_by_conversion(videos: Iterable[Mapping[str, object]], n: int = 3)
         if video["views"] > 0
     ]
     return sorted(scored, key=lambda item: item[1], reverse=True)[:n]
+
+
+def channel_conversion_rate(videos: Iterable[Mapping[str, object]]) -> float:
+    """Return the channel's view-weighted subscribers gained per 1,000 views.
+
+    Pools every video's ``new_subscribers`` and ``views`` before dividing, so
+    a viral upload counts in proportion to its reach instead of equally as in
+    :func:`median_conversion_rate`. Returns 0.0 when no video has views.
+
+    Raises:
+        ValueError: if any count is negative.
+        KeyError: if a video is missing a required key.
+    """
+    total_subs = total_views = 0
+    for video in videos:
+        subs, views = video["new_subscribers"], video["views"]
+        if subs < 0 or views < 0:
+            raise ValueError("new_subscribers and views must be non-negative")
+        total_subs += subs
+        total_views += views
+    return subscriber_conversion_rate(total_subs, total_views)
