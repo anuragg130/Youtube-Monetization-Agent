@@ -385,6 +385,38 @@ print(weekend_vs_weekday_gain(df))
 print(revenue_diversification({"ads": 300.0, "memberships": 100.0}))  # 0.375
 ```
 
+### Standout uploads, best months and revenue trend
+
+`outperforming_videos` is the counterpart of `underperforming_videos` and
+flags uploads engaging well above the channel's view-weighted rate,
+`best_month` finds the calendar month with the largest gain, and
+`revenue_trend_slope` fits a straight line through daily earnings so one
+spike does not decide whether revenue is trending up:
+
+```python
+import pandas as pd
+
+from ytagent.engagement import outperforming_videos
+from ytagent.frame import best_month
+from ytagent.revenue import revenue_trend_slope
+
+videos = [
+    {"title": "Intro", "likes": 40, "comments": 10, "views": 1000},
+    {"title": "Short", "likes": 180, "comments": 20, "views": 1000},
+    {"title": "Vlog", "likes": 5, "comments": 0, "views": 1000},
+]
+print(outperforming_videos(videos))  # [('Short', 20.0)]
+
+df = pd.DataFrame({
+    "date": ["2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02"],
+    "subscribers": [100, 120, 160, 170],
+    "watch_hours": [10.0, 12.0, 13.0, 20.0],
+})
+print(best_month(df))  # {'month': '2026-11', 'gain': 50}
+
+print(revenue_trend_slope([1.0, 2.0, 2.0, 4.0]))  # 0.9
+```
+
 ## Command line
 
 ```bash
