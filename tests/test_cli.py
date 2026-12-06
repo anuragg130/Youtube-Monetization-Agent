@@ -106,3 +106,16 @@ def test_shorts_deadline_skipped_when_shorts_eligible(capsys):
 def test_shorts_deadline_must_be_positive():
     with pytest.raises(SystemExit):
         main(["1200", "100", "--shorts-views", "4000000", "--shorts-deadline", "0"])
+
+
+def test_main_reports_rpm_needed_for_monthly_goal(capsys):
+    assert main(["1500", "4200", "--daily-views", "2000", "--rpm", "3", "--monthly-goal", "300"]) == 0
+    out = capsys.readouterr().out
+    assert "RPM needed for $300.00/month: $5.00 (needs more views or higher RPM)" in out
+    main(["1500", "4200", "--daily-views", "2000", "--rpm", "6", "--monthly-goal", "300"])
+    assert "(on track)" in capsys.readouterr().out
+
+
+def test_monthly_goal_requires_daily_views():
+    with pytest.raises(SystemExit):
+        main(["1500", "4200", "--monthly-goal", "300"])

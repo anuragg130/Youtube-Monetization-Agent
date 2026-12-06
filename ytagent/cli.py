@@ -5,6 +5,7 @@ Example::
     python -m ytagent.cli 710 2500 --subs-per-day 22.5 --hours-per-day 40
     python -m ytagent.cli 710 2500 --deadline 60
     python -m ytagent.cli 1200 100 --shorts-views 4000000 --shorts-deadline 30
+    python -m ytagent.cli 1500 4200 --daily-views 2000 --monthly-goal 300
 """
 import argparse
 from typing import List, Optional
@@ -12,7 +13,7 @@ from typing import List, Optional
 from ytagent.eligibility import is_eligible
 from ytagent.milestones import days_to_next_milestone, milestone_progress
 from ytagent.progress import days_to_eligibility, eligibility_gap, progress_percent, required_daily_growth
-from ytagent.revenue import daily_revenue_needed, project_monthly_revenue
+from ytagent.revenue import daily_revenue_needed, project_monthly_revenue, rpm_needed_for_target
 from ytagent.shorts import (
     days_to_shorts_eligibility,
     is_shorts_eligible,
@@ -48,6 +49,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--daily-views", type=float, help="average daily views for a revenue projection")
     parser.add_argument("--rpm", type=float, default=2.0, help="revenue per 1,000 monetized views")
     parser.add_argument("--monetized-share", type=float, default=1.0)
+    parser.add_argument(
+        "--monthly-goal",
+        type=float,
+        metavar="DOLLARS",
+        help="with --daily-views, show the RPM needed to earn DOLLARS over 30 days",
+    )
     parser.add_argument("--shorts-views", type=int, help="public Shorts views in the last 90 days")
     parser.add_argument(
         "--shorts-views-per-day", type=float, default=0.0, help="daily Shorts views, for a Shorts-route ETA"
@@ -68,6 +75,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
     if args.deadline is not None and args.deadline < 1:
         parser.error("--deadline must be at least 1")
+    if args.monthly_goal is not None and args.daily_views is None:
+        parser.error("--monthly-goal requires --daily-views")
     if args.shorts_deadline is not None and args.shorts_deadline < 1:
         parser.error("--shorts-deadline must be at least 1")
     print(build_report(args.subscribers, args.watch_hours, args.subs_per_day, args.hours_per_day))
@@ -105,6 +114,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.daily_views is not None:
         monthly = project_monthly_revenue(args.daily_views, args.rpm, args.monetized_share)
         print(f"Projected 30-day revenue: ${monthly:.2f}")
+        if args.monthly_goal is not None:
+            monetized_views = int(args.daily_views * 30 * args.monetized_share)
+            if monetized_views <= 0:
+                print("RPM needed for goal: no monetized views")
+            else:
+                needed_rpm = rpm_needed_for_target(args.monthly_goal, monetized_views)
+                verdict = "on track" if args.rpm >= needed_rpm else "needs more views or higher RPM"
+                print(f"RPM needed for ${args.monthly_goal:,.2f}/month: ${needed_rpm:.2f} ({verdict})")
     if args.revenue_target is not None:
         needed = daily_revenue_needed(args.revenue_target, args.earned, args.days_left)
         if needed == 0:
