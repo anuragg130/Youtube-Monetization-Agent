@@ -735,3 +735,24 @@ def top_revenue_day_indices(daily_revenues: Sequence[float], n: int = 3) -> List
     earning = [index for index, amount in enumerate(daily_revenues) if amount > 0]
     ranked = sorted(earning, key=lambda index: (-daily_revenues[index], index))
     return ranked[:n]
+
+
+def revenue_trend_slope(daily_revenues: Sequence[float]) -> float:
+    """Return the least-squares trend of daily revenue in dollars per day.
+
+    Fits a straight line through ``(day_index, revenue)`` pairs, so a single
+    spike moves the result far less than comparing the first and last day.
+    A positive slope means earnings are trending up: ``[1.0, 2.0, 2.0,
+    4.0]`` gives ``0.9``. Rounded to cents; fewer than two days gives
+    ``0.0``.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    values = [float(amount) for amount in daily_revenues]
+    if len(values) < 2:
+        return 0.0
+    slope, _ = statistics.linear_regression(range(len(values)), values)
+    return round(slope, 2)
