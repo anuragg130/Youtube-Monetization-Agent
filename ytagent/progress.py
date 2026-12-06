@@ -1,5 +1,6 @@
 """Track how far a channel is from YouTube Partner Program thresholds."""
 import math
+from datetime import date, timedelta
 from typing import Dict, Optional
 
 from ytagent.eligibility import SUBSCRIBER_THRESHOLD, WATCH_HOURS_THRESHOLD
@@ -82,3 +83,26 @@ def required_daily_growth(subscribers: int, watch_hours_12m: float, days: int) -
         "subs_per_day": round(gap["subscribers_needed"] / days, 2),
         "watch_hours_per_day": round(gap["watch_hours_needed"] / days, 2),
     }
+
+
+def eligibility_date(
+    subscribers: int,
+    watch_hours_12m: float,
+    subs_per_day: float,
+    hours_per_day: float,
+    start: Optional[date] = None,
+) -> Optional[date]:
+    """Return the calendar date the channel is expected to reach YPP thresholds.
+
+    Converts :func:`days_to_eligibility` into a date counted from ``start``
+    (today when omitted), which is easier to put in a planning note than a
+    day count. Returns ``start`` itself when already eligible and ``None``
+    when a remaining gap would never close at the given rates.
+
+    Raises:
+        ValueError: if any metric or growth rate is negative.
+    """
+    days = days_to_eligibility(subscribers, watch_hours_12m, subs_per_day, hours_per_day)
+    if days is None:
+        return None
+    return (start or date.today()) + timedelta(days=days)
