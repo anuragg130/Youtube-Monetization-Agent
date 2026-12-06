@@ -513,3 +513,30 @@ def channel_conversion_rate(videos: Iterable[Mapping[str, object]]) -> float:
         total_subs += subs
         total_views += views
     return subscriber_conversion_rate(total_subs, total_views)
+
+
+def outperforming_videos(
+    videos: Iterable[Mapping[str, object]], threshold: float = 1.5
+) -> List[Tuple[str, float]]:
+    """Return videos whose engagement rate exceeds ``threshold`` x the channel rate.
+
+    The counterpart of :func:`underperforming_videos`: a ``threshold`` of 1.5
+    flags videos engaging at more than one and a half times the channel's
+    view-weighted average from :func:`channel_engagement_rate`. Videos with
+    no views are skipped, and results are ``(title, engagement_rate)`` pairs
+    sorted highest first.
+
+    Raises:
+        ValueError: if ``threshold`` is negative or any count is negative.
+        KeyError: if a video is missing a required key.
+    """
+    if threshold < 0:
+        raise ValueError("threshold must be non-negative")
+    videos = list(videos)
+    cutoff = channel_engagement_rate(videos) * threshold
+    rated = [
+        (str(video["title"]), engagement_rate(video["likes"], video["comments"], video["views"]))
+        for video in videos
+        if video["views"] > 0
+    ]
+    return sorted((item for item in rated if item[1] > cutoff), key=lambda item: -item[1])
