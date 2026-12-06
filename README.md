@@ -417,6 +417,22 @@ print(best_month(df))  # {'month': '2026-11', 'gain': 50}
 print(revenue_trend_slope([1.0, 2.0, 2.0, 4.0]))  # 0.9
 ```
 
+### Growth runs and revenue run rate
+
+`growth_streaks` lists every run of consecutive days with a positive gain
+(where `longest_growth_streak` keeps only the best one), and
+`revenue_run_rate` projects a period's earnings from the most recent days
+only, so it reacts to a new hit video faster than `projected_period_revenue`:
+
+```python
+from ytagent.growth import growth_streaks
+from ytagent.revenue import revenue_run_rate
+
+print(growth_streaks([10, 12, 15, 15, 18, 17, 19, 20, 21]))  # [2, 1, 3]
+print(revenue_run_rate([1, 1, 1, 4, 4], window=2))           # 120.0
+print(revenue_run_rate([2.5] * 7, days=365))                 # 912.5
+```
+
 ## Command line
 
 ```bash
