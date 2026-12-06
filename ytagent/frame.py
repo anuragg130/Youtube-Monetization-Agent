@@ -424,3 +424,23 @@ def weekend_vs_weekday_gain(df: pd.DataFrame, column: str = "new_subscribers") -
         "weekend": round(weekend, 2),
         "weekend_lift_percent": round(lift, 2),
     }
+
+
+def best_month(df: pd.DataFrame, column: str = "new_subscribers") -> Dict[str, object]:
+    """Return the calendar month with the largest total gain in ``column``.
+
+    The monthly counterpart of :func:`best_day`, built on
+    :func:`monthly_gains`. Ties go to the earliest month. The result is
+    ``{"month": "YYYY-MM", "gain": value}``.
+
+    Raises:
+        ValueError: if ``column`` is unsupported, a required column is
+            missing, or ``df`` is empty.
+    """
+    if column not in ("new_subscribers", "new_watch_hours"):
+        raise ValueError("column must be 'new_subscribers' or 'new_watch_hours'")
+    if df.empty:
+        raise ValueError("need at least one row")
+    monthly = monthly_gains(df)[column]
+    month = monthly.idxmax()
+    return {"month": month, "gain": monthly[month].item()}
