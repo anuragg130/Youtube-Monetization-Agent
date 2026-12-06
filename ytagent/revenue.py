@@ -756,3 +756,27 @@ def revenue_trend_slope(daily_revenues: Sequence[float]) -> float:
         return 0.0
     slope, _ = statistics.linear_regression(range(len(values)), values)
     return round(slope, 2)
+
+
+def revenue_run_rate(daily_revenues: Sequence[float], window: int = 7, days: int = 30) -> float:
+    """Return the revenue expected over ``days`` if the last ``window`` days' pace holds.
+
+    Unlike :func:`projected_period_revenue`, which averages everything earned
+    so far, this only looks at the most recent ``window`` days, so it reacts
+    quickly to a new hit video or an RPM drop: ``[1, 1, 1, 4, 4]`` with
+    ``window=2`` gives ``120.0`` for a 30-day period.
+
+    Raises:
+        ValueError: if ``window`` or ``days`` is not positive, ``window``
+            exceeds the number of days given, or any amount is negative.
+    """
+    if window < 1:
+        raise ValueError("window must be at least 1")
+    if days < 1:
+        raise ValueError("days must be at least 1")
+    if window > len(daily_revenues):
+        raise ValueError("window must not exceed the number of days")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    recent = daily_revenues[-window:]
+    return round(sum(recent) / window * days, 2)
