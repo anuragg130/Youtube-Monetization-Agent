@@ -111,6 +111,31 @@ def longest_growth_streak(counts: Sequence[float]) -> int:
     return best
 
 
+def growth_streaks(counts: Sequence[float]) -> List[int]:
+    """Return the length of every run of consecutive days with a positive gain.
+
+    Where :func:`longest_growth_streak` keeps only the best run, this lists
+    each one in order: ``[10, 12, 15, 15, 18, 17, 19, 20, 21]`` gives
+    ``[2, 1, 3]``. Many short runs suggest bursty uploads, while a few long
+    ones point at steady organic growth. A series that never rises gives
+    ``[]``.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    streaks: List[int] = []
+    current = 0
+    for change in daily_changes(counts):
+        if change > 0:
+            current += 1
+        elif current:
+            streaks.append(current)
+            current = 0
+    if current:
+        streaks.append(current)
+    return streaks
+
+
 def longest_decline_streak(counts: Sequence[float]) -> int:
     """Return the longest run of consecutive days where the total dropped.
 
