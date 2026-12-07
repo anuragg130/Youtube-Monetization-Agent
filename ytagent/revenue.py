@@ -737,6 +737,27 @@ def top_revenue_day_indices(daily_revenues: Sequence[float], n: int = 3) -> List
     return ranked[:n]
 
 
+def bottom_revenue_day_indices(daily_revenues: Sequence[float], n: int = 3) -> List[int]:
+    """Return the positions of the ``n`` lowest-earning days, weakest first.
+
+    The counterpart of :func:`top_revenue_day_indices`. Only days that
+    earned something are ranked (see :func:`dry_day_indices` for days that
+    earned nothing), ties keep the earlier day first, and ``n`` larger than
+    the number of earning days returns them all: ``[5.0, 0.0, 9.0, 2.0]``
+    with ``n=2`` gives ``[3, 0]``.
+
+    Raises:
+        ValueError: if ``n`` is below 1 or any amount is negative.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    earning = [index for index, amount in enumerate(daily_revenues) if amount > 0]
+    ranked = sorted(earning, key=lambda index: (daily_revenues[index], index))
+    return ranked[:n]
+
+
 def revenue_trend_slope(daily_revenues: Sequence[float]) -> float:
     """Return the least-squares trend of daily revenue in dollars per day.
 
