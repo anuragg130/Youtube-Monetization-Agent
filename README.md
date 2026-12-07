@@ -433,6 +433,26 @@ print(revenue_run_rate([1, 1, 1, 4, 4], window=2))           # 120.0
 print(revenue_run_rate([2.5] * 7, days=365))                 # 912.5
 ```
 
+### Shareability and weakest earning days
+
+`share_to_like_ratios_by_video` maps each upload to its shares per 100
+likes, showing which videos people pass on rather than just approve of, and
+`bottom_revenue_day_indices` is the counterpart of `top_revenue_day_indices`,
+pointing at the lowest days that still earned something:
+
+```python
+from ytagent.engagement import share_to_like_ratios_by_video
+from ytagent.revenue import bottom_revenue_day_indices
+
+videos = [
+    {"title": "Intro", "shares": 15, "likes": 300},
+    {"title": "Short", "shares": 1, "likes": 3},
+]
+print(share_to_like_ratios_by_video(videos))  # {'Intro': 5.0, 'Short': 33.33}
+
+print(bottom_revenue_day_indices([5.0, 0.0, 9.0, 2.0], n=2))  # [3, 0]
+```
+
 ## Command line
 
 ```bash
