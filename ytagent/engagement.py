@@ -540,3 +540,24 @@ def outperforming_videos(
         if video["views"] > 0
     ]
     return sorted((item for item in rated if item[1] > cutoff), key=lambda item: -item[1])
+
+
+def like_to_comment_ratios_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[str, float]:
+    """Return a ``{title: like_to_comment_ratio}`` mapping for every video.
+
+    Shows which uploads spark conversation (a low ratio) versus passive
+    approval (a high ratio). Each item needs ``title``, ``likes`` and
+    ``comments`` keys; ratios come from :func:`like_to_comment_ratio`, so
+    videos with no comments map to 0.0.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if titles repeat or any count is negative.
+    """
+    ratios: Dict[str, float] = {}
+    for video in videos:
+        title = str(video["title"])
+        if title in ratios:
+            raise ValueError(f"duplicate video title: {title!r}")
+        ratios[title] = like_to_comment_ratio(video["likes"], video["comments"])
+    return ratios
