@@ -561,3 +561,23 @@ def like_to_comment_ratios_by_video(videos: Iterable[Mapping[str, object]]) -> D
             raise ValueError(f"duplicate video title: {title!r}")
         ratios[title] = like_to_comment_ratio(video["likes"], video["comments"])
     return ratios
+
+
+def share_to_like_ratios_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[str, float]:
+    """Return a ``{title: share_to_like_ratio}`` mapping for every video.
+
+    Highlights which uploads people pass on rather than just approve of.
+    Each item needs ``title``, ``shares`` and ``likes`` keys; ratios come
+    from :func:`share_to_like_ratio`, so videos with no likes map to 0.0.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if titles repeat or any count is negative.
+    """
+    ratios: Dict[str, float] = {}
+    for video in videos:
+        title = str(video["title"])
+        if title in ratios:
+            raise ValueError(f"duplicate video title: {title!r}")
+        ratios[title] = share_to_like_ratio(video["shares"], video["likes"])
+    return ratios
