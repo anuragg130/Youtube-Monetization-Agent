@@ -581,3 +581,24 @@ def share_to_like_ratios_by_video(videos: Iterable[Mapping[str, object]]) -> Dic
             raise ValueError(f"duplicate video title: {title!r}")
         ratios[title] = share_to_like_ratio(video["shares"], video["likes"])
     return ratios
+
+
+def shares_per_thousand_views_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[str, float]:
+    """Return a ``{title: shares_per_thousand_views}`` mapping for every video.
+
+    Normalises shares by reach so a small upload that travels well is not
+    drowned out by a big one. Each item needs ``title``, ``shares`` and
+    ``views`` keys; values come from :func:`shares_per_thousand_views`, so
+    videos with no views map to 0.0.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if titles repeat or any count is negative.
+    """
+    rates: Dict[str, float] = {}
+    for video in videos:
+        title = str(video["title"])
+        if title in rates:
+            raise ValueError(f"duplicate video title: {title!r}")
+        rates[title] = shares_per_thousand_views(video["shares"], video["views"])
+    return rates
