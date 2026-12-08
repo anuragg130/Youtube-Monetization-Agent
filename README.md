@@ -453,6 +453,22 @@ print(share_to_like_ratios_by_video(videos))  # {'Intro': 5.0, 'Short': 33.33}
 print(bottom_revenue_day_indices([5.0, 0.0, 9.0, 2.0], n=2))  # [3, 0]
 ```
 
+### Share rate per video
+
+`shares_per_thousand_views_by_video` normalises shares by reach, so a small
+upload that travels well stands out next to a big one. Videos with no views
+map to `0.0`, and repeated titles raise `ValueError`:
+
+```python
+from ytagent.engagement import shares_per_thousand_views_by_video
+
+videos = [
+    {"title": "Intro", "shares": 25, "views": 5000},
+    {"title": "Short", "shares": 1, "views": 300},
+]
+print(shares_per_thousand_views_by_video(videos))  # {'Intro': 5.0, 'Short': 3.33}
+```
+
 ## Command line
 
 ```bash
