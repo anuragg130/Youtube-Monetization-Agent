@@ -828,3 +828,34 @@ def week_over_week_revenue_changes(daily_revenues: Sequence[float], week_length:
     for previous, current in zip(totals, totals[1:]):
         changes.append(None if previous == 0 else round((current - previous) / previous * 100, 2))
     return changes
+
+
+def revenue_target_pace(
+    earned_so_far: float, days_elapsed: int, target_revenue: float, days_in_period: int = 30
+) -> Dict[str, object]:
+    """Check whether the current earning pace will reach ``target_revenue``.
+
+    Combines :func:`projected_period_revenue` and :func:`daily_revenue_needed`
+    into one status dict: ``projected`` end-of-period revenue, the ``gap``
+    between projection and target (negative means a shortfall), the current
+    ``daily_pace``, the ``required_daily`` rate for the remaining days and an
+    ``on_track`` flag. $320 after 21 of 30 days against a $500 target gives a
+    projection of ``457.14`` and a gap of ``-42.86``.
+
+    Raises:
+        ValueError: if ``target_revenue`` is negative, or the inputs are
+            rejected by :func:`projected_period_revenue`.
+    """
+    if target_revenue < 0:
+        raise ValueError("target_revenue must be non-negative")
+    projected = projected_period_revenue(earned_so_far, days_elapsed, days_in_period)
+    days_remaining = days_in_period - days_elapsed
+    remaining = max(target_revenue - earned_so_far, 0.0)
+    required = round(remaining / days_remaining, 2) if days_remaining else (0.0 if remaining == 0 else math.inf)
+    return {
+        "projected": projected,
+        "gap": round(projected - target_revenue, 2),
+        "daily_pace": round(earned_so_far / days_elapsed, 2),
+        "required_daily": required,
+        "on_track": projected >= target_revenue,
+    }
