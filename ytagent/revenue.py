@@ -801,3 +801,30 @@ def revenue_run_rate(daily_revenues: Sequence[float], window: int = 7, days: int
         raise ValueError("daily revenues must be non-negative")
     recent = daily_revenues[-window:]
     return round(sum(recent) / window * days, 2)
+
+
+def week_over_week_revenue_changes(daily_revenues: Sequence[float], week_length: int = 7) -> List[Optional[float]]:
+    """Return the percentage change in revenue between consecutive full weeks.
+
+    Daily revenues are grouped into weeks of ``week_length`` days; a trailing
+    partial week is ignored so it doesn't look like a sudden drop. Each value
+    compares a week with the one before it, so ``n`` full weeks give ``n - 1``
+    changes. A change after a week that earned nothing is ``None`` because
+    it can't be expressed as a percentage: 14 days earning ``1.0`` then
+    ``1.5`` per day gives ``[50.0]``.
+
+    Raises:
+        ValueError: if ``week_length`` is below 1 or any amount is negative.
+    """
+    if week_length < 1:
+        raise ValueError("week_length must be at least 1")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    full_weeks = len(daily_revenues) // week_length
+    totals = [
+        sum(daily_revenues[i * week_length : (i + 1) * week_length]) for i in range(full_weeks)
+    ]
+    changes: List[Optional[float]] = []
+    for previous, current in zip(totals, totals[1:]):
+        changes.append(None if previous == 0 else round((current - previous) / previous * 100, 2))
+    return changes
