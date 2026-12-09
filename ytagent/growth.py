@@ -563,3 +563,22 @@ def top_days_gain_share(counts: Sequence[float], n: int = 1) -> float:
     if total == 0:
         return 0.0
     return round(sum(gains[:n]) / total * 100, 2)
+
+
+def current_drawdown_percent(counts: Sequence[float]) -> float:
+    """Return how far the latest value sits below the all-time high, in percent.
+
+    Where :func:`max_drawdown_percent` reports the worst setback in history
+    and :func:`days_since_peak` how long ago the high was set, this answers
+    "how deep under water is the channel right now?". ``[800, 1000, 950, 900]``
+    gives ``10.0``; a series ending at its peak gives ``0.0``.
+
+    Raises:
+        ValueError: if ``counts`` is empty or contains a non-positive value.
+    """
+    if not counts:
+        raise ValueError("counts must not be empty")
+    if any(value <= 0 for value in counts):
+        raise ValueError("all values must be positive")
+    peak = max(counts)
+    return round((peak - counts[-1]) / peak * 100, 2)
