@@ -859,3 +859,30 @@ def revenue_target_pace(
         "required_daily": required,
         "on_track": projected >= target_revenue,
     }
+
+
+def dry_streaks(daily_revenues: Sequence[float]) -> List[int]:
+    """Return the length of every run of consecutive days that earned nothing.
+
+    The counterpart of :func:`earning_streaks`, and a fuller view than
+    :func:`longest_dry_streak`: many short gaps point to irregular uploads,
+    while one long gap suggests a pause or lost monetization.
+    ``[3.0, 0.0, 0.0, 2.0, 0.0]`` gives ``[2, 1]``. A series with no dry days
+    (or an empty series) gives ``[]``.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    streaks: List[int] = []
+    current = 0
+    for amount in daily_revenues:
+        if amount == 0:
+            current += 1
+        elif current:
+            streaks.append(current)
+            current = 0
+    if current:
+        streaks.append(current)
+    return streaks
