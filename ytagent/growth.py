@@ -582,3 +582,22 @@ def current_drawdown_percent(counts: Sequence[float]) -> float:
         raise ValueError("all values must be positive")
     peak = max(counts)
     return round((peak - counts[-1]) / peak * 100, 2)
+
+
+def recovery_gain_percent(counts: Sequence[float]) -> float:
+    """Return the percentage gain needed from the latest value to regain the peak.
+
+    The companion to :func:`current_drawdown_percent`: a 10% drop needs more
+    than a 10% climb to recover, because the gain is measured from the lower
+    base. ``[800, 1000, 950, 900]`` gives ``11.11``; a series ending at its
+    peak gives ``0.0``.
+
+    Raises:
+        ValueError: if ``counts`` is empty or contains a non-positive value.
+    """
+    if not counts:
+        raise ValueError("counts must not be empty")
+    if any(value <= 0 for value in counts):
+        raise ValueError("all values must be positive")
+    peak = max(counts)
+    return round((peak - counts[-1]) / counts[-1] * 100, 2)
