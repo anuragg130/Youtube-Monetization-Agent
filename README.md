@@ -469,6 +469,24 @@ videos = [
 print(shares_per_thousand_views_by_video(videos))  # {'Intro': 5.0, 'Short': 3.33}
 ```
 
+### Dry spells and milestone pacing
+
+`dry_streaks` lists every run of zero-revenue days and `average_dry_streak`
+condenses them into one number, while `days_between_milestones` shows how long
+each subscriber milestone took after the previous one (shrinking gaps mean
+growth is speeding up):
+
+```python
+from ytagent.milestones import days_between_milestones
+from ytagent.revenue import average_dry_streak, dry_streaks
+
+daily = [3.0, 0.0, 0.0, 2.0, 0.0]
+print(dry_streaks(daily))         # [2, 1]
+print(average_dry_streak(daily))  # 1.5
+
+print(days_between_milestones([90, 120, 480, 510, 1020]))  # {500: 2, 1000: 1}
+```
+
 ## Command line
 
 ```bash
