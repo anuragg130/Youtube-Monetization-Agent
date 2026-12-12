@@ -622,3 +622,24 @@ def comments_per_thousand_views_by_video(videos: Iterable[Mapping[str, object]])
             raise ValueError(f"duplicate video title: {title!r}")
         rates[title] = comments_per_thousand_views(video["comments"], video["views"])
     return rates
+
+
+def likes_per_thousand_views_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[str, float]:
+    """Return a ``{title: likes_per_thousand_views}`` mapping for every video.
+
+    Completes the per-video thousand-view family alongside
+    :func:`comments_per_thousand_views_by_video` and
+    :func:`shares_per_thousand_views_by_video`. Each item needs ``title``,
+    ``likes`` and ``views`` keys; videos with no views map to 0.0.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if titles repeat or any count is negative.
+    """
+    rates: Dict[str, float] = {}
+    for video in videos:
+        title = str(video["title"])
+        if title in rates:
+            raise ValueError(f"duplicate video title: {title!r}")
+        rates[title] = likes_per_thousand_views(video["likes"], video["views"])
+    return rates
