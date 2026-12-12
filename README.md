@@ -469,6 +469,33 @@ videos = [
 print(shares_per_thousand_views_by_video(videos))  # {'Intro': 5.0, 'Short': 3.33}
 ```
 
+### Like rate per video and slowest month
+
+`likes_per_thousand_views_by_video` completes the per-video thousand-view
+helpers next to the comment and share versions, and `worst_month` is the
+counterpart of `best_month`, pointing at the calendar month with the
+smallest gain:
+
+```python
+import pandas as pd
+
+from ytagent.engagement import likes_per_thousand_views_by_video
+from ytagent.frame import worst_month
+
+videos = [
+    {"title": "Intro", "likes": 400, "views": 8000},
+    {"title": "Short", "likes": 20, "views": 600},
+]
+print(likes_per_thousand_views_by_video(videos))  # {'Intro': 50.0, 'Short': 33.33}
+
+df = pd.DataFrame({
+    "date": ["2026-10-31", "2026-11-01", "2026-11-02", "2026-12-01"],
+    "subscribers": [120, 160, 170, 175],
+    "watch_hours": [12.0, 13.0, 20.0, 21.0],
+})
+print(worst_month(df))  # {'month': '2026-10', 'gain': 0}
+```
+
 ### Dry spells and milestone pacing
 
 `dry_streaks` lists every run of zero-revenue days and `average_dry_streak`
