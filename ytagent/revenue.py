@@ -903,3 +903,26 @@ def average_dry_streak(daily_revenues: Sequence[float]) -> float:
     if not streaks:
         return 0.0
     return round(statistics.mean(streaks), 2)
+
+
+def revenue_by_weekday(daily_revenues: Sequence[float], start_weekday: int = 0) -> Dict[str, float]:
+    """Return total revenue earned on each day of the week.
+
+    ``start_weekday`` is the weekday of the first entry (0 = Monday, as in
+    :meth:`datetime.date.weekday`). Every weekday appears in the result, in
+    Monday-to-Sunday order, even if it earned nothing, which makes it easy to
+    spot that, say, weekend uploads monetize better. Totals are rounded to
+    cents.
+
+    Raises:
+        ValueError: if ``start_weekday`` is outside 0-6 or any amount is negative.
+    """
+    if not 0 <= start_weekday <= 6:
+        raise ValueError("start_weekday must be between 0 and 6")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    totals = [0.0] * 7
+    for offset, amount in enumerate(daily_revenues):
+        totals[(start_weekday + offset) % 7] += amount
+    return {name: round(total, 2) for name, total in zip(names, totals)}
