@@ -118,3 +118,18 @@ def shorts_views_needed_per_day(shorts_views_90d: int, days: int) -> int:
         raise ValueError("days must be positive")
     remaining = max(0, SHORTS_VIEWS_THRESHOLD - shorts_views_90d)
     return math.ceil(remaining / days)
+
+
+def shorts_views_surplus(shorts_views_90d: int) -> int:
+    """Return how many 90-day Shorts views sit above the 10M threshold.
+
+    The flip side of :func:`shorts_gap`: once a channel qualifies, this is
+    the cushion of views that can age out of the rolling window before
+    Shorts-route eligibility is lost. Returns 0 when below the threshold.
+
+    Raises:
+        ValueError: if ``shorts_views_90d`` is negative.
+    """
+    if shorts_views_90d < 0:
+        raise ValueError("shorts views must be non-negative")
+    return max(0, shorts_views_90d - SHORTS_VIEWS_THRESHOLD)
