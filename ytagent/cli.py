@@ -11,7 +11,7 @@ import argparse
 from typing import List, Optional
 
 from ytagent.eligibility import is_eligible
-from ytagent.milestones import days_to_next_milestone, milestone_progress
+from ytagent.milestones import days_to_next_milestone, milestone_progress, subscribers_to_next_milestone
 from ytagent.progress import days_to_eligibility, eligibility_gap, progress_percent, required_daily_growth
 from ytagent.revenue import daily_revenue_needed, project_monthly_revenue, rpm_needed_for_target
 from ytagent.shorts import (
@@ -111,6 +111,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             days = days_to_next_milestone(args.subscribers, args.subs_per_day)
             eta = "" if days is None else f", ~{days} days"
             print(f"Next milestone: {target:,} subscribers ({pct}%{eta})")
+            print(f"Subscribers to go: {subscribers_to_next_milestone(args.subscribers):,}")
     if args.daily_views is not None:
         monthly = project_monthly_revenue(args.daily_views, args.rpm, args.monetized_share)
         print(f"Projected 30-day revenue: ${monthly:.2f}")

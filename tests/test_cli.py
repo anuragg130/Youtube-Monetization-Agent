@@ -119,3 +119,15 @@ def test_main_reports_rpm_needed_for_monthly_goal(capsys):
 def test_monthly_goal_requires_daily_views():
     with pytest.raises(SystemExit):
         main(["1500", "4200", "--monthly-goal", "300"])
+
+
+def test_main_prints_subscribers_left_to_milestone(capsys):
+    main(["7500", "100", "--milestone"])
+    assert "Subscribers to go: 2,500" in capsys.readouterr().out
+
+
+def test_main_skips_subscribers_left_when_all_reached(capsys):
+    main(["20000000", "5000", "--milestone"])
+    out = capsys.readouterr().out
+    assert "all milestones reached" in out
+    assert "Subscribers to go" not in out
