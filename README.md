@@ -487,6 +487,24 @@ print(average_dry_streak(daily))  # 1.5
 print(days_between_milestones([90, 120, 480, 510, 1020]))  # {500: 2, 1000: 1}
 ```
 
+### Weekday earnings and best growth stretch
+
+`revenue_by_weekday` totals daily earnings per day of the week (pass the
+weekday of the first entry, 0 = Monday), and `best_growth_window` slides over
+cumulative totals to find the strongest run of gains, even one that spans two
+calendar weeks:
+
+```python
+from ytagent.growth import best_growth_window
+from ytagent.revenue import revenue_by_weekday
+
+totals = revenue_by_weekday([5.0, 3.5], start_weekday=5)
+print(totals["Saturday"], totals["Sunday"])  # 5.0 3.5
+
+subs = [100, 101, 102, 103, 104, 105, 106, 150, 200, 201]
+print(best_growth_window(subs, window=2))  # (6, 94)
+```
+
 ## Command line
 
 ```bash
