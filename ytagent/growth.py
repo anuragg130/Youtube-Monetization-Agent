@@ -601,3 +601,24 @@ def recovery_gain_percent(counts: Sequence[float]) -> float:
         raise ValueError("all values must be positive")
     peak = max(counts)
     return round((peak - counts[-1]) / counts[-1] * 100, 2)
+
+
+def best_growth_window(counts: Sequence[float], window: int = 7) -> Tuple[int, float]:
+    """Return ``(start_day, total_gain)`` for the strongest ``window``-day stretch.
+
+    Unlike :func:`best_week`, which only looks at fixed calendar-aligned
+    weeks of daily values, this slides over every possible window of
+    day-over-day gains in a series of cumulative totals, so a viral run that
+    straddles two weeks is still found. ``start_day`` is the index into
+    ``counts`` where the window begins. Ties keep the earliest window.
+
+    Raises:
+        ValueError: if ``window`` < 1 or there are fewer than ``window + 1`` values.
+    """
+    if window < 1:
+        raise ValueError("window must be at least 1")
+    if len(counts) < window + 1:
+        raise ValueError("need at least window + 1 daily values")
+    gains = [counts[i + window] - counts[i] for i in range(len(counts) - window)]
+    start = max(range(len(gains)), key=lambda i: gains[i])
+    return start, round(gains[start], 2)
