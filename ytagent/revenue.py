@@ -886,3 +886,20 @@ def dry_streaks(daily_revenues: Sequence[float]) -> List[int]:
     if current:
         streaks.append(current)
     return streaks
+
+
+def average_dry_streak(daily_revenues: Sequence[float]) -> float:
+    """Return the mean length, in days, of the runs that earned nothing.
+
+    Summarises :func:`dry_streaks` in one number: ``[3.0, 0.0, 0.0, 2.0, 0.0]``
+    has dry runs of 2 and 1 days, so the average is ``1.5``. Pair it with
+    :func:`longest_dry_streak` to tell a single long pause apart from many
+    short gaps. Returns 0.0 when there are no dry days.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    streaks = dry_streaks(daily_revenues)
+    if not streaks:
+        return 0.0
+    return round(statistics.mean(streaks), 2)
