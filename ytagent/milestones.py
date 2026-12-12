@@ -109,6 +109,24 @@ def milestone_days(daily_subscribers: Sequence[int]) -> Dict[int, int]:
     return reached
 
 
+def days_between_milestones(daily_subscribers: Sequence[int]) -> Dict[int, int]:
+    """Map each milestone after the first to the days taken since the previous one.
+
+    Builds on :func:`milestone_days`: ``[90, 120, 480, 510, 1020]`` reaches
+    100 on day 1, 500 on day 3 and 1,000 on day 4, giving ``{500: 2, 1000: 1}``.
+    Shrinking gaps mean growth is accelerating. Milestones crossed on the same
+    day get a gap of ``0``; fewer than two milestones give ``{}``.
+
+    Raises:
+        ValueError: if the series is empty or contains a negative count.
+    """
+    reached = sorted(milestone_days(daily_subscribers).items())
+    return {
+        milestone: day - previous_day
+        for (_, previous_day), (milestone, day) in zip(reached, reached[1:])
+    }
+
+
 def next_milestone_date(
     subscribers: int, subs_per_day: float, today: Optional[datetime.date] = None
 ) -> Optional[datetime.date]:
