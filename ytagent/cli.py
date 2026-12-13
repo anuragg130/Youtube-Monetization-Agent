@@ -10,7 +10,7 @@ Example::
 import argparse
 from typing import List, Optional
 
-from ytagent.eligibility import is_eligible
+from ytagent.eligibility import is_eligible, watch_hours_surplus
 from ytagent.milestones import days_to_next_milestone, milestone_progress, subscribers_to_next_milestone
 from ytagent.progress import days_to_eligibility, eligibility_gap, progress_percent, required_daily_growth
 from ytagent.revenue import daily_revenue_needed, project_monthly_revenue, rpm_needed_for_target
@@ -20,6 +20,7 @@ from ytagent.shorts import (
     shorts_gap,
     shorts_pace_ratio,
     shorts_views_needed_per_day,
+    shorts_views_surplus,
 )
 
 
@@ -80,6 +81,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.shorts_deadline is not None and args.shorts_deadline < 1:
         parser.error("--shorts-deadline must be at least 1")
     print(build_report(args.subscribers, args.watch_hours, args.subs_per_day, args.hours_per_day))
+    if is_eligible(args.subscribers, args.watch_hours):
+        print(f"Watch hours cushion: {watch_hours_surplus(args.watch_hours):,.1f} above the 4,000-hour threshold")
     if args.deadline is not None and not is_eligible(args.subscribers, args.watch_hours):
         pace = required_daily_growth(args.subscribers, args.watch_hours, args.deadline)
         print(
@@ -88,7 +91,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
     if args.shorts_views is not None:
         if is_shorts_eligible(args.subscribers, args.shorts_views):
-            print("Shorts route: eligible")
+            surplus = shorts_views_surplus(args.shorts_views)
+            print(f"Shorts route: eligible ({surplus:,} views of cushion)")
         else:
             needed = shorts_gap(args.subscribers, args.shorts_views)["shorts_views_needed"]
             print(f"Shorts route: {needed:,} more Shorts views needed")

@@ -131,3 +131,15 @@ def test_main_skips_subscribers_left_when_all_reached(capsys):
     out = capsys.readouterr().out
     assert "all milestones reached" in out
     assert "Subscribers to go" not in out
+
+
+def test_main_reports_watch_hours_cushion_when_eligible(capsys):
+    main(["1500", "4750"])
+    assert "Watch hours cushion: 750.0 above the 4,000-hour threshold" in capsys.readouterr().out
+    main(["900", "4750"])
+    assert "cushion" not in capsys.readouterr().out
+
+
+def test_main_reports_shorts_cushion(capsys):
+    main(["1200", "100", "--shorts-views", "12500000"])
+    assert "Shorts route: eligible (2,500,000 views of cushion)" in capsys.readouterr().out
