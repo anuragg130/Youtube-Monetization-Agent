@@ -622,3 +622,24 @@ def best_growth_window(counts: Sequence[float], window: int = 7) -> Tuple[int, f
     gains = [counts[i + window] - counts[i] for i in range(len(counts) - window)]
     start = max(range(len(gains)), key=lambda i: gains[i])
     return start, round(gains[start], 2)
+
+
+def worst_growth_window(counts: Sequence[float], window: int = 7) -> Tuple[int, float]:
+    """Return ``(start_day, total_gain)`` for the weakest ``window``-day stretch.
+
+    The counterpart of :func:`best_growth_window`: it slides over every
+    ``window``-day span of a series of cumulative totals and returns the one
+    with the smallest gain, which may be negative when the channel lost
+    subscribers. Use it to find a slump worth investigating, e.g. a gap in
+    uploads. Ties keep the earliest window.
+
+    Raises:
+        ValueError: if ``window`` < 1 or there are fewer than ``window + 1`` values.
+    """
+    if window < 1:
+        raise ValueError("window must be at least 1")
+    if len(counts) < window + 1:
+        raise ValueError("need at least window + 1 daily values")
+    gains = [counts[i + window] - counts[i] for i in range(len(counts) - window)]
+    start = min(range(len(gains)), key=lambda i: gains[i])
+    return start, round(gains[start], 2)
