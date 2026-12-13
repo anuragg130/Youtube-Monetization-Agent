@@ -33,3 +33,19 @@ def missing_requirements(subscribers: int, watch_hours_12m: float) -> List[str]:
     if watch_hours_12m < WATCH_HOURS_THRESHOLD:
         missing.append(f"{WATCH_HOURS_THRESHOLD - watch_hours_12m:,.1f} more watch hours")
     return missing
+
+
+def watch_hours_surplus(watch_hours_12m: float) -> float:
+    """Return how many 12-month watch hours sit above the 4,000-hour threshold.
+
+    The long-form counterpart of :func:`ytagent.shorts.shorts_views_surplus`:
+    watch hours are counted over a rolling 12 months, so this is the cushion
+    that can age out before the channel drops below the requirement. Returns
+    0.0 when below the threshold; the result is rounded to one decimal.
+
+    Raises:
+        ValueError: if ``watch_hours_12m`` is negative.
+    """
+    if watch_hours_12m < 0:
+        raise ValueError("watch hours must be non-negative")
+    return round(max(0.0, watch_hours_12m - WATCH_HOURS_THRESHOLD), 1)
