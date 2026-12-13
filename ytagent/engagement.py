@@ -663,3 +663,26 @@ def median_video_views(videos: Iterable[Mapping[str, object]]) -> float:
     if not views:
         return 0.0
     return float(statistics.median(views))
+
+
+def breakout_videos(videos: Iterable[Mapping[str, object]], factor: float = 3.0) -> List[Tuple[str, int]]:
+    """Return uploads whose views reach ``factor`` x the catalogue median.
+
+    Builds on :func:`median_video_views`: a video pulling in three times the
+    typical upload's views is worth studying for its topic, thumbnail or
+    title. Each item needs ``title`` and ``views`` keys. Results are
+    ``(title, views)`` pairs sorted by views descending, ties broken by title.
+    An empty catalogue, or one whose median is 0, returns an empty list.
+
+    Raises:
+        ValueError: if ``factor`` is not positive or any view count is negative.
+        KeyError: if a video is missing a required key.
+    """
+    if factor <= 0:
+        raise ValueError("factor must be positive")
+    pairs = [(str(video["title"]), video["views"]) for video in videos]
+    median = median_video_views({"views": views} for _, views in pairs)
+    if median == 0:
+        return []
+    flagged = [(title, views) for title, views in pairs if views >= factor * median]
+    return sorted(flagged, key=lambda item: (-item[1], item[0]))
