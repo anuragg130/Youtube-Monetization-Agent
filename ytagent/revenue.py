@@ -940,16 +940,32 @@ def best_revenue_weekday(daily_revenues: Sequence[float], start_weekday: int = 0
         ValueError: if ``daily_revenues`` is empty, ``start_weekday`` is
             outside 0-6 or any amount is negative.
     """
+    name, average = max(_weekday_averages(daily_revenues, start_weekday), key=lambda item: item[1])
+    return name, round(average, 2)
+
+
+def worst_revenue_weekday(daily_revenues: Sequence[float], start_weekday: int = 0) -> Tuple[str, float]:
+    """Return ``(weekday, average_revenue)`` for the least lucrative day of the week.
+
+    The mirror of :func:`best_revenue_weekday`, useful for deciding which day
+    to skip uploading or schedule a lighter video. Weekdays that never occur
+    are skipped, ties keep the earlier weekday and the average is rounded to
+    cents.
+
+    Raises:
+        ValueError: if ``daily_revenues`` is empty, ``start_weekday`` is
+            outside 0-6 or any amount is negative.
+    """
+    name, average = min(_weekday_averages(daily_revenues, start_weekday), key=lambda item: item[1])
+    return name, round(average, 2)
+
+
+def _weekday_averages(daily_revenues: Sequence[float], start_weekday: int) -> List[Tuple[str, float]]:
+    """Return ``(weekday, average)`` for each weekday present, Monday first."""
     if not daily_revenues:
         raise ValueError("daily_revenues must not be empty")
     totals = revenue_by_weekday(daily_revenues, start_weekday)
     occurrences = [0] * 7
     for offset in range(len(daily_revenues)):
         occurrences[(start_weekday + offset) % 7] += 1
-    averages = [
-        (name, totals[name] / count)
-        for name, count in zip(totals, occurrences)
-        if count
-    ]
-    name, average = max(averages, key=lambda item: item[1])
-    return name, round(average, 2)
+    return [(name, totals[name] / count) for name, count in zip(totals, occurrences) if count]
