@@ -561,6 +561,28 @@ python -m ytagent.cli 1500 4750
 # Watch hours cushion: 750.0 above the 4,000-hour threshold
 ```
 
+### Breakout hits and slow weekdays
+
+`breakout_videos` flags uploads that reach a multiple (3x by default) of the
+median view count, and `breakout_view_share` says what percentage of all views
+those hits account for — a high share means the channel leans on a few videos.
+`worst_revenue_weekday` is the mirror of `best_revenue_weekday`:
+
+```python
+from ytagent.engagement import breakout_videos, breakout_view_share
+from ytagent.revenue import worst_revenue_weekday
+
+videos = [
+    {"title": "intro", "views": 1_000},
+    {"title": "tips", "views": 1_100},
+    {"title": "q&a", "views": 900},
+    {"title": "viral", "views": 12_000},
+]
+print(breakout_videos(videos))  # [('viral', 12000)]
+print(breakout_view_share(videos))  # 80.0
+print(worst_revenue_weekday([2.0, 1.0, 1.5, 0.4, 1.0, 3.0, 2.5]))  # ('Thursday', 0.4)
+```
+
 ## Command line
 
 ```bash
