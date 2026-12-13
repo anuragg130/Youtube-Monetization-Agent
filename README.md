@@ -532,6 +532,35 @@ subs = [100, 101, 102, 103, 104, 105, 106, 150, 200, 201]
 print(best_growth_window(subs, window=2))  # (6, 94)
 ```
 
+### Slumps, best weekdays and eligibility cushions
+
+`worst_growth_window` is the mirror of `best_growth_window` and finds the
+weakest stretch (negative when subscribers were lost), `best_revenue_weekday`
+compares weekday *averages* so a day that appears more often does not win by
+default, `median_video_views` gives a breakout-resistant baseline for a typical
+upload, and `watch_hours_surplus` shows how many 12-month watch hours can age
+out before eligibility is at risk:
+
+```python
+from ytagent.eligibility import watch_hours_surplus
+from ytagent.engagement import median_video_views
+from ytagent.growth import worst_growth_window
+from ytagent.revenue import best_revenue_weekday
+
+print(worst_growth_window([500, 520, 490, 470, 480], window=2))  # (1, -50)
+print(best_revenue_weekday([2.0, 1.0, 1.0, 1.0, 1.0, 3.0, 1.0, 2.0]))  # ('Saturday', 3.0)
+print(median_video_views([{"views": 900}, {"views": 1_000}, {"views": 250_000}]))  # 1000.0
+print(watch_hours_surplus(4_750.4))  # 750.4
+```
+
+Once a route is met, the CLI also prints the cushion:
+
+```bash
+python -m ytagent.cli 1500 4750
+# Eligible for the YouTube Partner Program.
+# Watch hours cushion: 750.0 above the 4,000-hour threshold
+```
+
 ## Command line
 
 ```bash
