@@ -686,3 +686,23 @@ def breakout_videos(videos: Iterable[Mapping[str, object]], factor: float = 3.0)
         return []
     flagged = [(title, views) for title, views in pairs if views >= factor * median]
     return sorted(flagged, key=lambda item: (-item[1], item[0]))
+
+
+def breakout_view_share(videos: Iterable[Mapping[str, object]], factor: float = 3.0) -> float:
+    """Return the percentage of all views that came from breakout uploads.
+
+    Pairs with :func:`breakout_videos`: a channel where 80% of views come from
+    one or two hits is far more fragile than one with the same total spread
+    evenly. Each item needs ``title`` and ``views`` keys. Returns 0.0 for an
+    empty catalogue or one with no views at all.
+
+    Raises:
+        ValueError: if ``factor`` is not positive or any view count is negative.
+        KeyError: if a video is missing a required key.
+    """
+    catalogue = list(videos)
+    flagged = breakout_videos(catalogue, factor)
+    total = sum(video["views"] for video in catalogue)
+    if total == 0:
+        return 0.0
+    return sum(views for _, views in flagged) / total * 100
