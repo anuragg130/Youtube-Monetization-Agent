@@ -926,3 +926,30 @@ def revenue_by_weekday(daily_revenues: Sequence[float], start_weekday: int = 0) 
     for offset, amount in enumerate(daily_revenues):
         totals[(start_weekday + offset) % 7] += amount
     return {name: round(total, 2) for name, total in zip(names, totals)}
+
+
+def best_revenue_weekday(daily_revenues: Sequence[float], start_weekday: int = 0) -> Tuple[str, float]:
+    """Return ``(weekday, average_revenue)`` for the most lucrative day of the week.
+
+    Builds on :func:`revenue_by_weekday` but compares averages rather than
+    totals, so a weekday that simply appears one extra time in the series
+    does not win by default. Weekdays that never occur are skipped, and ties
+    keep the earlier weekday (Monday first). The average is rounded to cents.
+
+    Raises:
+        ValueError: if ``daily_revenues`` is empty, ``start_weekday`` is
+            outside 0-6 or any amount is negative.
+    """
+    if not daily_revenues:
+        raise ValueError("daily_revenues must not be empty")
+    totals = revenue_by_weekday(daily_revenues, start_weekday)
+    occurrences = [0] * 7
+    for offset in range(len(daily_revenues)):
+        occurrences[(start_weekday + offset) % 7] += 1
+    averages = [
+        (name, totals[name] / count)
+        for name, count in zip(totals, occurrences)
+        if count
+    ]
+    name, average = max(averages, key=lambda item: item[1])
+    return name, round(average, 2)
