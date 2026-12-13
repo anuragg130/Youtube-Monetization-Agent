@@ -643,3 +643,23 @@ def likes_per_thousand_views_by_video(videos: Iterable[Mapping[str, object]]) ->
             raise ValueError(f"duplicate video title: {title!r}")
         rates[title] = likes_per_thousand_views(video["likes"], video["views"])
     return rates
+
+
+def median_video_views(videos: Iterable[Mapping[str, object]]) -> float:
+    """Return the median view count across uploads.
+
+    Total or average views are skewed by a single breakout video; the median
+    is a steadier baseline for what a typical upload earns, and a useful
+    reference point for :func:`underperforming_videos`. Each item needs a
+    ``views`` key. Returns 0.0 for an empty catalogue.
+
+    Raises:
+        KeyError: if a video is missing ``views``.
+        ValueError: if any view count is negative.
+    """
+    views = [video["views"] for video in videos]
+    if any(count < 0 for count in views):
+        raise ValueError("views must be non-negative")
+    if not views:
+        return 0.0
+    return float(statistics.median(views))
