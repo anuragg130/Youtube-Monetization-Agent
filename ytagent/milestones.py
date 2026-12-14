@@ -158,3 +158,19 @@ def subscribers_to_next_milestone(subscribers: int) -> Optional[int]:
     if target is None:
         return None
     return target - subscribers
+
+
+def previous_milestone(subscribers: int) -> Optional[int]:
+    """Return the highest milestone in :data:`MILESTONES` already reached.
+
+    The counterpart to :func:`next_milestone`: 750 subscribers gives ``500``
+    and exactly 1,000 gives ``1000``. Returns ``None`` before the first
+    milestone is reached.
+
+    Raises:
+        ValueError: if ``subscribers`` is negative.
+    """
+    if subscribers < 0:
+        raise ValueError("subscribers must be non-negative")
+    reached = [milestone for milestone in MILESTONES if subscribers >= milestone]
+    return reached[-1] if reached else None
