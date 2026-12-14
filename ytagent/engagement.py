@@ -730,3 +730,22 @@ def low_view_videos(videos: Iterable[Mapping[str, object]], factor: float = 0.25
         return []
     flagged = [(title, views) for title, views in pairs if views < factor * median]
     return sorted(flagged, key=lambda item: (item[1], item[0]))
+
+
+def low_view_share(videos: Iterable[Mapping[str, object]], factor: float = 0.25) -> float:
+    """Return the percentage of the catalogue made up of low-view uploads.
+
+    Pairs with :func:`low_view_videos` the way :func:`breakout_view_share`
+    pairs with :func:`breakout_videos`: a high share means much of the
+    upload effort is going into videos that barely get seen. Each item needs
+    ``title`` and ``views`` keys. Returns 0.0 for an empty catalogue.
+
+    Raises:
+        ValueError: if ``factor`` is not in (0, 1] or any view count is negative.
+        KeyError: if a video is missing a required key.
+    """
+    catalogue = list(videos)
+    flagged = low_view_videos(catalogue, factor)
+    if not catalogue:
+        return 0.0
+    return len(flagged) / len(catalogue) * 100
