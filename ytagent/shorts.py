@@ -133,3 +133,22 @@ def shorts_views_surplus(shorts_views_90d: int) -> int:
     if shorts_views_90d < 0:
         raise ValueError("shorts views must be non-negative")
     return max(0, shorts_views_90d - SHORTS_VIEWS_THRESHOLD)
+
+
+def shorts_route_summary(subscribers: int, shorts_views_90d: int) -> Dict[str, object]:
+    """Bundle the Shorts-route checks into a single report-friendly dict.
+
+    Combines :func:`is_shorts_eligible`, :func:`shorts_gap`,
+    :func:`shorts_progress_percent`, :func:`shorts_pace_ratio` and
+    :func:`shorts_views_surplus` so callers such as the CLI can render the
+    whole Shorts picture from one call.
+
+    Raises:
+        ValueError: if either metric is negative.
+    """
+    summary: Dict[str, object] = {"eligible": is_shorts_eligible(subscribers, shorts_views_90d)}
+    summary.update(shorts_gap(subscribers, shorts_views_90d))
+    summary["progress"] = shorts_progress_percent(subscribers, shorts_views_90d)
+    summary["pace_ratio"] = shorts_pace_ratio(shorts_views_90d)
+    summary["views_surplus"] = shorts_views_surplus(shorts_views_90d)
+    return summary
