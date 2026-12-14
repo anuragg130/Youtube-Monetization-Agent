@@ -706,3 +706,27 @@ def breakout_view_share(videos: Iterable[Mapping[str, object]], factor: float = 
     if total == 0:
         return 0.0
     return sum(views for _, views in flagged) / total * 100
+
+
+def low_view_videos(videos: Iterable[Mapping[str, object]], factor: float = 0.25) -> List[Tuple[str, int]]:
+    """Return uploads whose views fall below ``factor`` x the catalogue median.
+
+    The counterpart to :func:`breakout_videos`: uploads pulling in less than a
+    quarter of a typical video's views often point to a weak title, thumbnail
+    or topic. Each item needs ``title`` and ``views`` keys. Results are
+    ``(title, views)`` pairs sorted by views ascending, ties broken by title.
+    An empty catalogue, or one whose median is 0, returns an empty list.
+
+    Raises:
+        ValueError: if ``factor`` is not between 0 and 1 (exclusive of 0) or
+            any view count is negative.
+        KeyError: if a video is missing a required key.
+    """
+    if not 0 < factor <= 1:
+        raise ValueError("factor must be in (0, 1]")
+    pairs = [(str(video["title"]), video["views"]) for video in videos]
+    median = median_video_views({"views": views} for _, views in pairs)
+    if median == 0:
+        return []
+    flagged = [(title, views) for title, views in pairs if views < factor * median]
+    return sorted(flagged, key=lambda item: (item[1], item[0]))
