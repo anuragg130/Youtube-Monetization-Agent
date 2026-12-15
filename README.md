@@ -583,6 +583,31 @@ print(breakout_view_share(videos))  # 80.0
 print(worst_revenue_weekday([2.0, 1.0, 1.5, 0.4, 1.0, 3.0, 2.5]))  # ('Thursday', 0.4)
 ```
 
+### Earning percentiles, target days and best upload weekday
+
+`revenue_percentile` gives a nearest-rank percentile of daily revenue (what a
+strong or slow day earns), `days_meeting_gain` counts the days a plain list of
+totals grew by at least a target, and `best_gain_weekday` names the weekday
+with the highest mean gain in a daily analytics export:
+
+```python
+import pandas as pd
+
+from ytagent.frame import best_gain_weekday
+from ytagent.growth import days_meeting_gain
+from ytagent.revenue import revenue_percentile
+
+print(revenue_percentile([4.0, 1.5, 9.0, 3.0], 75))  # 4.0
+print(days_meeting_gain([100, 112, 118, 140, 150], 10))  # 3
+
+df = pd.DataFrame({
+    "date": ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"],
+    "subscribers": [100, 110, 140, 150],
+    "watch_hours": [10.0, 12.0, 13.0, 20.5],
+})
+print(best_gain_weekday(df))  # {'weekday': 'Wednesday', 'average_gain': 30.0}
+```
+
 ## Command line
 
 ```bash
