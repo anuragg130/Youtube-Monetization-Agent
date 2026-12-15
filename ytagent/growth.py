@@ -643,3 +643,17 @@ def worst_growth_window(counts: Sequence[float], window: int = 7) -> Tuple[int, 
     gains = [counts[i + window] - counts[i] for i in range(len(counts) - window)]
     start = min(range(len(gains)), key=lambda i: gains[i])
     return start, round(gains[start], 2)
+
+
+def days_meeting_gain(counts: Sequence[float], threshold: float) -> int:
+    """Return how many day-over-day gains reached at least ``threshold``.
+
+    A list-based companion to :func:`ytagent.frame.days_meeting_target` for
+    callers without a DataFrame. For example the gains of
+    ``[100, 112, 118, 140, 150]`` are ``[12, 6, 22, 10]``, so three days met
+    a target of ``10``.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    return sum(1 for gain in daily_changes(counts) if gain >= threshold)
