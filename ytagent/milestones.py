@@ -174,3 +174,18 @@ def previous_milestone(subscribers: int) -> Optional[int]:
         raise ValueError("subscribers must be non-negative")
     reached = [milestone for milestone in MILESTONES if subscribers >= milestone]
     return reached[-1] if reached else None
+
+
+def subscribers_since_milestone(subscribers: int) -> int:
+    """Return how many subscribers were gained since :func:`previous_milestone`.
+
+    750 subscribers are ``250`` past the 500 milestone and exactly 1,000 is
+    ``0`` past 1,000. Before the first milestone the count is measured from
+    zero, so 60 subscribers give ``60``. Pairs with
+    :func:`subscribers_to_next_milestone` to show both sides of the gap.
+
+    Raises:
+        ValueError: if ``subscribers`` is negative.
+    """
+    reached = previous_milestone(subscribers)
+    return subscribers - (reached or 0)
