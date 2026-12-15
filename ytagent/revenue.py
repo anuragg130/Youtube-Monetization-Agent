@@ -969,3 +969,26 @@ def _weekday_averages(daily_revenues: Sequence[float], start_weekday: int) -> Li
     for offset in range(len(daily_revenues)):
         occurrences[(start_weekday + offset) % 7] += 1
     return [(name, totals[name] / count) for name, count in zip(totals, occurrences) if count]
+
+
+def revenue_percentile(daily_revenues: Sequence[float], percentile: float) -> float:
+    """Return the given percentile of daily revenue (nearest-rank), rounded to cents.
+
+    The revenue counterpart to :func:`ytagent.growth.daily_gain_percentile`:
+    ``percentile=90`` shows what a strong earning day looks like, while
+    ``percentile=10`` shows how little a slow day brings in. For example the
+    75th percentile of ``[4.0, 1.5, 9.0, 3.0]`` is ``4.0``.
+
+    Raises:
+        ValueError: if no days are given, any amount is negative, or
+            ``percentile`` is outside 0-100.
+    """
+    if not 0 <= percentile <= 100:
+        raise ValueError("percentile must be between 0 and 100")
+    if not daily_revenues:
+        raise ValueError("need at least one daily revenue")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    ordered = sorted(float(amount) for amount in daily_revenues)
+    rank = max(1, math.ceil(percentile / 100 * len(ordered)))
+    return round(ordered[rank - 1], 2)
