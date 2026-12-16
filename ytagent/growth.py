@@ -676,3 +676,23 @@ def longest_gain_streak(counts: Sequence[float], threshold: float) -> int:
         current = current + 1 if gain >= threshold else 0
         best = max(best, current)
     return best
+
+
+def longest_shortfall_streak(counts: Sequence[float], threshold: float) -> int:
+    """Return the most consecutive day-over-day gains below ``threshold``.
+
+    The mirror image of :func:`longest_gain_streak`: where that measures the
+    best run of days hitting a growth target, this measures the worst run of
+    days missing it, which is usually the stretch worth investigating. For
+    example the gains of ``[100, 112, 115, 119, 140, 143]`` are
+    ``[12, 3, 4, 21, 3]``, so the longest run below a target of ``10`` is two
+    days.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    worst = current = 0
+    for gain in daily_changes(counts):
+        current = current + 1 if gain < threshold else 0
+        worst = max(worst, current)
+    return worst
