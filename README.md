@@ -619,6 +619,18 @@ print(longest_gain_streak([100, 112, 125, 128, 140, 152], 10))  # 2
 print(longest_gain_streak([10, 11, 12], 5))  # 0
 ```
 
+`longest_shortfall_streak` is the mirror image: the most consecutive days the
+gain fell *below* the target. A long shortfall streak usually marks the slump
+worth digging into (a missed upload week, a stale thumbnail, a topic that
+stopped landing):
+
+```python
+from ytagent.growth import longest_shortfall_streak
+
+print(longest_shortfall_streak([100, 112, 115, 119, 140, 143], 10))  # 2
+print(longest_shortfall_streak([0, 10, 25, 40], 10))  # 0
+```
+
 ## Command line
 
 ```bash
