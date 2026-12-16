@@ -657,3 +657,22 @@ def days_meeting_gain(counts: Sequence[float], threshold: float) -> int:
         ValueError: if fewer than two values are given.
     """
     return sum(1 for gain in daily_changes(counts) if gain >= threshold)
+
+
+def longest_gain_streak(counts: Sequence[float], threshold: float) -> int:
+    """Return the most consecutive day-over-day gains of at least ``threshold``.
+
+    A list-based companion to :func:`ytagent.frame.longest_target_streak` that
+    extends :func:`days_meeting_gain` from "how many days" to "how many in a
+    row". For example the gains of ``[100, 112, 125, 128, 140, 152]`` are
+    ``[12, 13, 3, 12, 12]``, so the longest run meeting a target of ``10`` is
+    two days.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    best = current = 0
+    for gain in daily_changes(counts):
+        current = current + 1 if gain >= threshold else 0
+        best = max(best, current)
+    return best
