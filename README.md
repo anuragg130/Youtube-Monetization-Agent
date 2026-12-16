@@ -608,6 +608,17 @@ df = pd.DataFrame({
 print(best_gain_weekday(df))  # {'weekday': 'Wednesday', 'average_gain': 30.0}
 ```
 
+`longest_gain_streak` goes one step further than `days_meeting_gain` and
+reports how many days *in a row* the daily gain reached a target, which is a
+quick way to check whether a growth push was sustained or just a lucky spike:
+
+```python
+from ytagent.growth import longest_gain_streak
+
+print(longest_gain_streak([100, 112, 125, 128, 140, 152], 10))  # 2
+print(longest_gain_streak([10, 11, 12], 5))  # 0
+```
+
 ## Command line
 
 ```bash
