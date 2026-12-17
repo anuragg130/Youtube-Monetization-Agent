@@ -772,3 +772,25 @@ def average_percentage_viewed_by_video(videos: Iterable[Mapping[str, object]]) -
             video["avg_view_duration_seconds"], video["length_seconds"]
         )
     return retention
+
+
+def median_like_to_comment_ratio(videos: Iterable[Mapping[str, object]]) -> float:
+    """Return the median per-video like-to-comment ratio, skipping uncommented videos.
+
+    Gives a typical baseline to compare individual entries from
+    :func:`like_to_comment_ratios_by_video` against, without one heavily
+    liked upload skewing it. Videos with no comments are left out because
+    their ratio is undefined. Returns 0.0 when no video has comments.
+
+    Raises:
+        KeyError: if a video is missing ``likes`` or ``comments``.
+        ValueError: if any count is negative.
+    """
+    ratios = [
+        like_to_comment_ratio(video["likes"], video["comments"])
+        for video in videos
+        if video["comments"] != 0
+    ]
+    if not ratios:
+        return 0.0
+    return round(statistics.median(ratios), 2)
