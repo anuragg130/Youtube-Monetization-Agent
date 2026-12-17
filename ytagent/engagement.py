@@ -749,3 +749,26 @@ def low_view_share(videos: Iterable[Mapping[str, object]], factor: float = 0.25)
     if not catalogue:
         return 0.0
     return len(flagged) / len(catalogue) * 100
+
+
+def average_percentage_viewed_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[str, float]:
+    """Return a ``{title: average_percentage_viewed}`` mapping for every video.
+
+    Retention varies a lot between uploads, so a per-video view of
+    :func:`average_percentage_viewed` shows which formats hold attention.
+    Each item needs ``title``, ``avg_view_duration_seconds`` and
+    ``length_seconds`` keys; values are capped at 100%.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if titles repeat, a duration is negative or a length is not positive.
+    """
+    retention: Dict[str, float] = {}
+    for video in videos:
+        title = str(video["title"])
+        if title in retention:
+            raise ValueError(f"duplicate video title: {title!r}")
+        retention[title] = average_percentage_viewed(
+            video["avg_view_duration_seconds"], video["length_seconds"]
+        )
+    return retention
