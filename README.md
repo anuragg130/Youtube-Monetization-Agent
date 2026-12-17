@@ -631,6 +631,17 @@ print(longest_shortfall_streak([100, 112, 115, 119, 140, 143], 10))  # 2
 print(longest_shortfall_streak([0, 10, 25, 40], 10))  # 0
 ```
 
+`weekend_revenue_share` reports what percentage of revenue came in on Saturdays
+and Sundays. Two days out of seven is about 28.6%, so a much higher share means
+the audience watches mostly at weekends and uploads should go out by Friday:
+
+```python
+from ytagent.revenue import weekend_revenue_share
+
+print(weekend_revenue_share([1.0, 1.0, 2.0, 2.0, 2.0, 3.0, 5.0]))  # 50.0
+print(weekend_revenue_share([4.0, 4.0, 2.0], start_weekday=5))  # 80.0
+```
+
 ## Command line
 
 ```bash
