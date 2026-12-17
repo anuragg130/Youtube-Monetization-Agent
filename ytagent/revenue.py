@@ -992,3 +992,21 @@ def revenue_percentile(daily_revenues: Sequence[float], percentile: float) -> fl
     ordered = sorted(float(amount) for amount in daily_revenues)
     rank = max(1, math.ceil(percentile / 100 * len(ordered)))
     return round(ordered[rank - 1], 2)
+
+
+def weekend_revenue_share(daily_revenues: Sequence[float], start_weekday: int = 0) -> float:
+    """Return the percentage of total revenue earned on Saturdays and Sundays.
+
+    Builds on :func:`revenue_by_weekday`. A share well above 28.6% (two days
+    out of seven) suggests the audience watches mostly at weekends, so
+    uploads should land by Friday. Returns ``0.0`` when nothing was earned.
+    The result is rounded to two decimal places.
+
+    Raises:
+        ValueError: if ``start_weekday`` is outside 0-6 or any amount is negative.
+    """
+    totals = revenue_by_weekday(daily_revenues, start_weekday)
+    overall = sum(totals.values())
+    if overall == 0:
+        return 0.0
+    return round((totals["Saturday"] + totals["Sunday"]) / overall * 100, 2)
