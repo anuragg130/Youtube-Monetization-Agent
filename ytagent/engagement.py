@@ -794,3 +794,25 @@ def median_like_to_comment_ratio(videos: Iterable[Mapping[str, object]]) -> floa
     if not ratios:
         return 0.0
     return round(statistics.median(ratios), 2)
+
+
+def median_share_to_like_ratio(videos: Iterable[Mapping[str, object]]) -> float:
+    """Return the median per-video share-to-like ratio, skipping unliked videos.
+
+    A typical baseline for :func:`share_to_like_ratios_by_video`: a video
+    well above it is being passed on more than the channel's usual upload.
+    Videos with no likes are left out because their ratio is undefined.
+    Returns 0.0 when no video has likes.
+
+    Raises:
+        KeyError: if a video is missing ``shares`` or ``likes``.
+        ValueError: if any count is negative.
+    """
+    ratios = [
+        share_to_like_ratio(video["shares"], video["likes"])
+        for video in videos
+        if video["likes"] != 0
+    ]
+    if not ratios:
+        return 0.0
+    return round(statistics.median(ratios), 2)
