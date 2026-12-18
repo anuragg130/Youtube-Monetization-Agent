@@ -642,6 +642,22 @@ print(weekend_revenue_share([1.0, 1.0, 2.0, 2.0, 2.0, 3.0, 5.0]))  # 50.0
 print(weekend_revenue_share([4.0, 4.0, 2.0], start_weekday=5))  # 80.0
 ```
 
+`median_like_to_comment_ratio` and `median_share_to_like_ratio` give a typical
+baseline for the per-video ratio maps, so a single viral upload doesn't skew
+the comparison. Videos with no comments (or no likes) are skipped:
+
+```python
+from ytagent.engagement import median_like_to_comment_ratio, median_share_to_like_ratio
+
+videos = [
+    {"title": "Setup tour", "likes": 400, "comments": 40, "shares": 20},
+    {"title": "Q&A", "likes": 300, "comments": 60, "shares": 6},
+    {"title": "Speed build", "likes": 900, "comments": 30, "shares": 90},
+]
+print(median_like_to_comment_ratio(videos))  # 10.0
+print(median_share_to_like_ratio(videos))  # 5.0
+```
+
 ## Command line
 
 ```bash
