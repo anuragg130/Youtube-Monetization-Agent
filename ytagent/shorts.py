@@ -1,6 +1,6 @@
 """YPP eligibility via the Shorts path (subscribers + 90-day Shorts views)."""
 import math
-from typing import Dict, Optional
+from typing import Dict, List, Optional, Sequence
 
 from ytagent.eligibility import SUBSCRIBER_THRESHOLD
 
@@ -152,3 +152,26 @@ def shorts_route_summary(subscribers: int, shorts_views_90d: int) -> Dict[str, o
     summary["pace_ratio"] = shorts_pace_ratio(shorts_views_90d)
     summary["views_surplus"] = shorts_views_surplus(shorts_views_90d)
     return summary
+
+
+def trailing_shorts_views(daily_views: Sequence[int]) -> List[int]:
+    """Return the rolling 90-day Shorts view total for each day.
+
+    Entry ``i`` sums ``daily_views`` over the 90 days ending on day ``i``
+    (fewer at the start of the series), which is the figure YouTube checks
+    against the 10M Shorts-route threshold. Feed the last value into
+    :func:`is_shorts_eligible` or :func:`shorts_route_summary`.
+
+    Raises:
+        ValueError: if any daily view count is negative.
+    """
+    if any(v < 0 for v in daily_views):
+        raise ValueError("daily shorts views must be non-negative")
+    totals: List[int] = []
+    running = 0
+    for i, views in enumerate(daily_views):
+        running += views
+        if i >= SHORTS_WINDOW_DAYS:
+            running -= daily_views[i - SHORTS_WINDOW_DAYS]
+        totals.append(running)
+    return totals
