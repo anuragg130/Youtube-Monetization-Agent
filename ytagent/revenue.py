@@ -632,6 +632,25 @@ def average_earning_day_revenue(daily_revenues: Sequence[float]) -> float:
     return round(sum(earning) / len(earning), 2)
 
 
+def median_earning_day_revenue(daily_revenues: Sequence[float]) -> float:
+    """Return the median revenue on days that earned anything.
+
+    A robust companion to :func:`average_earning_day_revenue`: one viral day
+    can drag the mean of earning days far above what a typical earning day
+    brings in, while the median stays put. ``[0.0, 2.0, 3.0, 40.0]`` gives
+    ``3.0``. A series with no earning days gives ``0.0``.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    earning = [float(amount) for amount in daily_revenues if amount > 0]
+    if not earning:
+        return 0.0
+    return round(statistics.median(earning), 2)
+
+
 def longest_dry_streak(daily_revenues: Sequence[float]) -> int:
     """Return the longest run of consecutive days that earned nothing.
 
