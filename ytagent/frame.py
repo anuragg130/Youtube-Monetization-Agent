@@ -215,6 +215,30 @@ def average_gain_by_weekday(df: pd.DataFrame, column: str = "new_subscribers") -
     return means.reindex([day for day in order if day in means.index])
 
 
+def median_gain_by_weekday(df: pd.DataFrame, column: str = "new_subscribers") -> pd.Series:
+    """Return the median daily gain for each day of the week.
+
+    A robust alternative to :func:`average_gain_by_weekday`: one viral
+    Tuesday can make every Tuesday look strong in the mean, while the median
+    reflects what a typical Tuesday brings. Skips the first row (no prior
+    day) and is indexed by weekday name in calendar order, leaving out
+    weekdays absent from the export.
+
+    Raises:
+        ValueError: if a required column is missing, ``column`` is not a gain
+            column, or there are fewer than two rows.
+    """
+    gains = add_daily_gains(df)
+    if column not in ("new_subscribers", "new_watch_hours"):
+        raise ValueError("column must be 'new_subscribers' or 'new_watch_hours'")
+    if len(gains) < 2:
+        raise ValueError("need at least two rows")
+    gains = gains.iloc[1:]
+    order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    medians = gains.groupby(gains["date"].dt.day_name())[column].median()
+    return medians.reindex([day for day in order if day in medians.index])
+
+
 def top_days(df: pd.DataFrame, column: str = "new_subscribers", n: int = 5) -> pd.DataFrame:
     """Return the ``n`` days with the largest gains in ``column``.
 
