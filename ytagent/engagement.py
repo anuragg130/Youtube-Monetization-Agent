@@ -816,3 +816,25 @@ def median_share_to_like_ratio(videos: Iterable[Mapping[str, object]]) -> float:
     if not ratios:
         return 0.0
     return round(statistics.median(ratios), 2)
+
+
+def median_comments_per_thousand_views(videos: Iterable[Mapping[str, object]]) -> float:
+    """Return the median comments-per-1,000-views rate, skipping unwatched videos.
+
+    A typical baseline for :func:`comments_per_thousand_views_by_video`: an
+    upload well above it is sparking more discussion than the channel's
+    usual video. Videos with no views are left out because their rate says
+    nothing about the audience. Returns 0.0 when no video has views.
+
+    Raises:
+        KeyError: if a video is missing ``comments`` or ``views``.
+        ValueError: if any count is negative.
+    """
+    rates = [
+        comments_per_thousand_views(video["comments"], video["views"])
+        for video in videos
+        if video["views"] != 0
+    ]
+    if not rates:
+        return 0.0
+    return round(statistics.median(rates), 2)
