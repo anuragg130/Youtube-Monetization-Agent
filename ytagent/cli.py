@@ -80,6 +80,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         parser.error("--monthly-goal requires --daily-views")
     if args.shorts_deadline is not None and args.shorts_deadline < 1:
         parser.error("--shorts-deadline must be at least 1")
+    if not 0 <= args.monetized_share <= 1:
+        parser.error("--monetized-share must be between 0 and 1")
+    if args.rpm < 0:
+        parser.error("--rpm must be non-negative")
+    if args.revenue_target is not None:
+        if args.days_left < 1:
+            parser.error("--days-left must be at least 1")
+        if args.earned < 0:
+            parser.error("--earned must be non-negative")
     print(build_report(args.subscribers, args.watch_hours, args.subs_per_day, args.hours_per_day))
     if is_eligible(args.subscribers, args.watch_hours):
         print(f"Watch hours cushion: {watch_hours_surplus(args.watch_hours):,.1f} above the 4,000-hour threshold")

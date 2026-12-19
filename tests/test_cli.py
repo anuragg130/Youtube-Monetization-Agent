@@ -143,3 +143,19 @@ def test_main_reports_watch_hours_cushion_when_eligible(capsys):
 def test_main_reports_shorts_cushion(capsys):
     main(["1200", "100", "--shorts-views", "12500000"])
     assert "Shorts route: eligible (2,500,000 views of cushion)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ["--daily-views", "100", "--monetized-share", "1.5"],
+        ["--daily-views", "100", "--rpm", "-1"],
+        ["--revenue-target", "100", "--days-left", "0"],
+        ["--revenue-target", "100", "--earned", "-5"],
+    ],
+)
+def test_main_rejects_invalid_revenue_options(extra, capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        main(["900", "100", *extra])
+    assert excinfo.value.code == 2
+    assert "must be" in capsys.readouterr().err
