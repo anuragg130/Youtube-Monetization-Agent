@@ -481,3 +481,20 @@ def best_gain_weekday(df: pd.DataFrame, column: str = "new_subscribers") -> Dict
     means = average_gain_by_weekday(df, column)
     weekday = means.idxmax()
     return {"weekday": weekday, "average_gain": round(float(means[weekday]), 2)}
+
+
+def worst_gain_weekday(df: pd.DataFrame, column: str = "new_subscribers") -> Dict[str, object]:
+    """Return the weekday with the lowest mean gain in ``column``.
+
+    The counterpart to :func:`best_gain_weekday`, returning
+    ``{"weekday": name, "average_gain": mean}`` with the mean rounded to two
+    decimals. Ties go to the earlier weekday in calendar order. Useful for
+    deciding which day to skip uploads or schedule community posts instead.
+
+    Raises:
+        ValueError: if a required column is missing, ``column`` is not a gain
+            column, or there are fewer than two rows.
+    """
+    means = average_gain_by_weekday(df, column)
+    weekday = means.idxmin()
+    return {"weekday": weekday, "average_gain": round(float(means[weekday]), 2)}
