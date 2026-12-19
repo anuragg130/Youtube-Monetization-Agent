@@ -838,3 +838,24 @@ def median_comments_per_thousand_views(videos: Iterable[Mapping[str, object]]) -
     if not rates:
         return 0.0
     return round(statistics.median(rates), 2)
+
+
+def median_likes_per_thousand_views(videos: Iterable[Mapping[str, object]]) -> float:
+    """Return the median likes-per-1,000-views rate, skipping unwatched videos.
+
+    A typical baseline for :func:`likes_per_thousand_views_by_video`,
+    mirroring :func:`median_comments_per_thousand_views`. Videos with no
+    views are left out; returns 0.0 when no video has views.
+
+    Raises:
+        KeyError: if a video is missing ``likes`` or ``views``.
+        ValueError: if any count is negative.
+    """
+    rates = [
+        likes_per_thousand_views(video["likes"], video["views"])
+        for video in videos
+        if video["views"] != 0
+    ]
+    if not rates:
+        return 0.0
+    return round(statistics.median(rates), 2)
