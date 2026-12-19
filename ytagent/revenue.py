@@ -1038,3 +1038,30 @@ def best_revenue_window(daily_revenues: Sequence[float], window: int = 7) -> Tup
         if current > best_total + 1e-9:
             best_start, best_total = start, current
     return best_start, round(best_total, 2)
+
+
+def worst_revenue_window(daily_revenues: Sequence[float], window: int = 7) -> Tuple[int, float]:
+    """Return ``(start_day, total)`` for the lowest-earning ``window``-day stretch.
+
+    The counterpart to :func:`best_revenue_window`, useful for spotting the
+    slump a demonetised upload or an ad-rate dip caused. It slides over
+    every consecutive run of days; ties keep the earliest window and the
+    total is rounded to cents.
+
+    Raises:
+        ValueError: if ``window`` < 1, there are fewer than ``window`` days,
+            or any amount is negative.
+    """
+    if window < 1:
+        raise ValueError("window must be at least 1")
+    if len(daily_revenues) < window:
+        raise ValueError("need at least window daily revenues")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    current = sum(daily_revenues[:window])
+    worst_start, worst_total = 0, current
+    for start in range(1, len(daily_revenues) - window + 1):
+        current += daily_revenues[start + window - 1] - daily_revenues[start - 1]
+        if current < worst_total - 1e-9:
+            worst_start, worst_total = start, current
+    return worst_start, round(worst_total, 2)
