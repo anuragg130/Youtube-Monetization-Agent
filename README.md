@@ -691,6 +691,30 @@ With the same `df` as the `best_gain_weekday` example above,
 `worst_gain_weekday(df)` returns `{'weekday': 'Tuesday', 'average_gain': 10.0}`
 (Tuesday and Thursday tie at 10, and ties go to the earlier weekday).
 
+### Robust baselines: sharing, earning days and weekday gains
+
+`median_shares_per_thousand_views` completes the per-view median baselines,
+`median_earning_day_revenue` gives a typical earning day that one viral payout
+can't inflate, and `median_gain_by_weekday` ranks upload days by their typical
+gain rather than the mean:
+
+```python
+from ytagent.engagement import median_shares_per_thousand_views
+from ytagent.revenue import median_earning_day_revenue
+
+videos = [
+    {"shares": 4, "views": 1000},
+    {"shares": 30, "views": 2000},
+    {"shares": 1, "views": 500},
+]
+print(median_shares_per_thousand_views(videos))  # 4.0
+print(median_earning_day_revenue([0.0, 2.0, 3.0, 40.0]))  # 3.0
+```
+
+`median_gain_by_weekday(df)` mirrors `average_gain_by_weekday(df)`, returning a
+Series indexed by weekday name; pass `"new_watch_hours"` to rank by watch-hour
+gains instead of subscribers.
+
 ## Command line
 
 ```bash
