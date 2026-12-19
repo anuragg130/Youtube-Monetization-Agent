@@ -658,6 +658,39 @@ print(median_like_to_comment_ratio(videos))  # 10.0
 print(median_share_to_like_ratio(videos))  # 5.0
 ```
 
+### Revenue windows, per-view baselines and weakest upload weekday
+
+`best_revenue_window` and `worst_revenue_window` slide a fixed-length window
+over daily revenue and return `(start_day, total)` for the strongest and
+weakest stretches, so a slump that straddles two calendar weeks still shows up.
+`median_comments_per_thousand_views` and `median_likes_per_thousand_views` give
+a typical per-video baseline (unwatched videos are skipped), and
+`worst_gain_weekday` names the day with the lowest mean gain:
+
+```python
+from ytagent.engagement import (
+    median_comments_per_thousand_views,
+    median_likes_per_thousand_views,
+)
+from ytagent.revenue import best_revenue_window, worst_revenue_window
+
+revenues = [4.0, 5.0, 0.5, 0.25, 3.0, 6.0]
+print(best_revenue_window(revenues, window=2))  # (0, 9.0), ties keep the earliest window
+print(worst_revenue_window(revenues, window=2))  # (2, 0.75)
+
+videos = [
+    {"likes": 40, "comments": 5, "views": 1000},
+    {"likes": 120, "comments": 30, "views": 2000},
+    {"likes": 10, "comments": 2, "views": 500},
+]
+print(median_likes_per_thousand_views(videos))  # 40.0
+print(median_comments_per_thousand_views(videos))  # 5.0
+```
+
+With the same `df` as the `best_gain_weekday` example above,
+`worst_gain_weekday(df)` returns `{'weekday': 'Tuesday', 'average_gain': 10.0}`
+(Tuesday and Thursday tie at 10, and ties go to the earlier weekday).
+
 ## Command line
 
 ```bash
