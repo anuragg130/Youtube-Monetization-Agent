@@ -1169,3 +1169,22 @@ def worst_revenue_window(daily_revenues: Sequence[float], window: int = 7) -> Tu
         if current < worst_total - 1e-9:
             worst_start, worst_total = start, current
     return worst_start, round(worst_total, 2)
+
+
+def weekday_revenue_share(daily_revenues: Sequence[float], start_weekday: int = 0) -> Dict[str, float]:
+    """Return the percentage of total revenue earned on each day of the week.
+
+    Generalises :func:`weekend_revenue_share` to all seven days, using the
+    totals from :func:`revenue_by_weekday`. An even split would give about
+    14.29% per day, so a day well above that is a good upload target.
+    Every weekday is returned in Monday-to-Sunday order, rounded to two
+    decimals; all shares are ``0.0`` when nothing was earned.
+
+    Raises:
+        ValueError: if ``start_weekday`` is outside 0-6 or any amount is negative.
+    """
+    totals = revenue_by_weekday(daily_revenues, start_weekday)
+    overall = sum(totals.values())
+    if overall == 0:
+        return {name: 0.0 for name in totals}
+    return {name: round(total / overall * 100, 2) for name, total in totals.items()}
