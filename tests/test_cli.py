@@ -159,3 +159,15 @@ def test_main_rejects_invalid_revenue_options(extra, capsys):
         main(["900", "100", *extra])
     assert excinfo.value.code == 2
     assert "must be" in capsys.readouterr().err
+
+
+def test_main_lists_all_remaining_milestones(capsys):
+    assert main(["750", "2500", "--all-milestones"]) == 0
+    out = capsys.readouterr().out
+    assert "Milestone 1,000: 250 subscribers to go" in out
+    assert "Milestone 10,000,000: 9,999,250 subscribers to go" in out
+
+
+def test_main_all_milestones_when_none_left(capsys):
+    assert main(["10000000", "5000", "--all-milestones"]) == 0
+    assert "Remaining milestones: none" in capsys.readouterr().out

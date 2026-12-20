@@ -6,12 +6,18 @@ Example::
     python -m ytagent.cli 710 2500 --deadline 60
     python -m ytagent.cli 1200 100 --shorts-views 4000000 --shorts-deadline 30
     python -m ytagent.cli 1500 4200 --daily-views 2000 --monthly-goal 300
+    python -m ytagent.cli 750 2500 --all-milestones
 """
 import argparse
 from typing import List, Optional
 
 from ytagent.eligibility import is_eligible, watch_hours_surplus
-from ytagent.milestones import days_to_next_milestone, milestone_progress, subscribers_to_next_milestone
+from ytagent.milestones import (
+    days_to_next_milestone,
+    milestone_progress,
+    milestones_remaining,
+    subscribers_to_next_milestone,
+)
 from ytagent.progress import days_to_eligibility, eligibility_gap, progress_percent, required_daily_growth
 from ytagent.revenue import daily_revenue_needed, project_monthly_revenue, rpm_needed_for_target
 from ytagent.shorts import (
@@ -67,6 +73,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="with --shorts-views, show the daily Shorts views needed to reach 10M within DAYS",
     )
     parser.add_argument("--milestone", action="store_true", help="also report the next subscriber milestone")
+    parser.add_argument(
+        "--all-milestones", action="store_true", help="list every remaining milestone and the subscribers needed"
+    )
     parser.add_argument("--revenue-target", type=float, help="monthly revenue goal, for a daily pace check")
     parser.add_argument("--earned", type=float, default=0.0, help="revenue earned so far this month")
     parser.add_argument("--days-left", type=int, default=30, help="days remaining in the month")
@@ -125,6 +134,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             eta = "" if days is None else f", ~{days} days"
             print(f"Next milestone: {target:,} subscribers ({pct}%{eta})")
             print(f"Subscribers to go: {subscribers_to_next_milestone(args.subscribers):,}")
+    if args.all_milestones:
+        remaining = milestones_remaining(args.subscribers)
+        if not remaining:
+            print("Remaining milestones: none")
+        for target, needed in remaining:
+            print(f"Milestone {target:,}: {needed:,} subscribers to go")
     if args.daily_views is not None:
         monthly = project_monthly_revenue(args.daily_views, args.rpm, args.monetized_share)
         print(f"Projected 30-day revenue: ${monthly:.2f}")
