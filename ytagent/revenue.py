@@ -979,6 +979,22 @@ def worst_revenue_weekday(daily_revenues: Sequence[float], start_weekday: int = 
     return name, round(average, 2)
 
 
+def revenue_weekday_spread(daily_revenues: Sequence[float], start_weekday: int = 0) -> float:
+    """Return how much more the best weekday earns on average than the worst.
+
+    The gap between :func:`best_revenue_weekday` and
+    :func:`worst_revenue_weekday` in dollars per day: a small spread means
+    upload timing barely matters, a large one suggests scheduling around the
+    strong day. Returns 0.0 when only one weekday occurs. Rounded to cents.
+
+    Raises:
+        ValueError: if ``daily_revenues`` is empty, ``start_weekday`` is
+            outside 0-6 or any amount is negative.
+    """
+    averages = [average for _, average in _weekday_averages(daily_revenues, start_weekday)]
+    return round(max(averages) - min(averages), 2)
+
+
 def median_revenue_by_weekday(daily_revenues: Sequence[float], start_weekday: int = 0) -> Dict[str, float]:
     """Return the median daily revenue for each day of the week.
 
