@@ -205,3 +205,31 @@ def milestones_remaining(subscribers: int) -> List[Tuple[int, int]]:
     if subscribers < 0:
         raise ValueError("subscribers must be non-negative")
     return [(milestone, milestone - subscribers) for milestone in MILESTONES if milestone > subscribers]
+
+
+def milestones_within(subscribers: int, subs_per_day: float, days: int) -> List[Tuple[int, int]]:
+    """Return milestones reachable within ``days`` at a steady daily gain.
+
+    Each entry is ``(milestone, day)``, where ``day`` is the first whole day
+    on which the milestone is passed. For example 900 subscribers gaining
+    50 a day reach 1,000 on day 2 but need far longer for 10,000. Returns
+    an empty list when ``subs_per_day`` is not positive.
+
+    Raises:
+        ValueError: if ``subscribers`` or ``days`` is negative.
+    """
+    if subscribers < 0:
+        raise ValueError("subscribers must be non-negative")
+    if days < 0:
+        raise ValueError("days must be non-negative")
+    if subs_per_day <= 0:
+        return []
+    reachable = []
+    for milestone in MILESTONES:
+        if milestone <= subscribers:
+            continue
+        day = math.ceil((milestone - subscribers) / subs_per_day)
+        if day > days:
+            break
+        reachable.append((milestone, day))
+    return reachable
