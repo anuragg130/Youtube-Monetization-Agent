@@ -189,3 +189,19 @@ def subscribers_since_milestone(subscribers: int) -> int:
     """
     reached = previous_milestone(subscribers)
     return subscribers - (reached or 0)
+
+
+def milestones_remaining(subscribers: int) -> List[Tuple[int, int]]:
+    """Return every milestone still ahead with the subscribers needed for each.
+
+    Each entry is ``(milestone, subscribers_needed)`` in ascending order, so
+    750 subscribers give ``[(1000, 250), (10000, 9250), ...]``. A milestone
+    exactly reached counts as passed, matching :func:`next_milestone`. Once
+    every milestone is passed the list is empty.
+
+    Raises:
+        ValueError: if ``subscribers`` is negative.
+    """
+    if subscribers < 0:
+        raise ValueError("subscribers must be non-negative")
+    return [(milestone, milestone - subscribers) for milestone in MILESTONES if milestone > subscribers]
