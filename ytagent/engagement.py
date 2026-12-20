@@ -314,6 +314,28 @@ def engagement_rates_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[st
     return rates
 
 
+def engagement_rank(videos: Iterable[Mapping[str, object]], title: str) -> Tuple[int, int]:
+    """Return ``(rank, total)`` for ``title`` among videos by engagement rate.
+
+    Rank 1 is the most engaging video. Rates come from
+    :func:`engagement_rates_by_video`, and videos sharing a rate share the
+    best rank (standard competition ranking), so two videos tied for first
+    are both ``1`` and the next is ``3``. Handy for a one-line "this upload
+    ranked 4th of 20" summary.
+
+    Raises:
+        KeyError: if ``title`` is not among the videos or a video is
+            missing a required key.
+        ValueError: if titles repeat or any count is negative.
+    """
+    rates = engagement_rates_by_video(videos)
+    if title not in rates:
+        raise KeyError(f"unknown video title: {title!r}")
+    target = rates[title]
+    rank = 1 + sum(1 for rate in rates.values() if rate > target)
+    return rank, len(rates)
+
+
 def median_engagement_rate(videos: Iterable[Mapping[str, object]]) -> float:
     """Return the median per-video engagement rate, skipping videos with no views.
 
