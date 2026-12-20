@@ -763,6 +763,19 @@ videos = [
 print(engagement_rank(videos, "intro"))  # (2, 2)
 ```
 
+To see which weekdays carry revenue, `weekday_revenue_share` splits earnings
+into a percentage per day, and `milestones_within` lists the subscriber
+milestones a steady daily gain reaches inside a time horizon:
+
+```python
+from ytagent.milestones import milestones_within
+from ytagent.revenue import weekday_revenue_share
+
+shares = weekday_revenue_share([1.0, 1.0, 2.0, 2.0, 2.0, 3.0, 5.0])
+print(shares["Sunday"])  # 31.25
+print(milestones_within(400, 100, 100))  # [(500, 1), (1000, 6), (10000, 96)]
+```
+
 ## Command line
 
 ```bash
