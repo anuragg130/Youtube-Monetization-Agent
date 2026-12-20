@@ -715,6 +715,24 @@ print(median_earning_day_revenue([0.0, 2.0, 3.0, 40.0]))  # 3.0
 Series indexed by weekday name; pass `"new_watch_hours"` to rank by watch-hour
 gains instead of subscribers.
 
+### Typical weekday earnings and how much upload day matters
+
+`median_revenue_by_weekday` gives each weekday's *median* daily revenue, so a
+single viral Monday doesn't make every Monday look lucrative, and
+`revenue_weekday_spread` is the gap in dollars per day between the best and
+worst weekday averages (0.0 means upload timing hardly matters):
+
+```python
+from ytagent.revenue import median_revenue_by_weekday, revenue_weekday_spread
+
+revenues = [2.0, 1.0, 1.0, 1.0, 4.0, 3.0, 1.0, 40.0, 1.0, 1.0, 1.0, 5.0, 3.0, 1.0, 3.0]
+print(median_revenue_by_weekday(revenues)["Monday"])  # 3.0 (the mean is 15.0)
+print(revenue_weekday_spread(revenues))  # 14.0
+```
+
+Comparing the two is a quick outlier check: a large spread driven by a weekday
+whose median is ordinary usually means one lucky day, not a reliable pattern.
+
 ## Command line
 
 ```bash
