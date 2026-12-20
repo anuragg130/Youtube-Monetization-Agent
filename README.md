@@ -733,6 +733,36 @@ print(revenue_weekday_spread(revenues))  # 14.0
 Comparing the two is a quick outlier check: a large spread driven by a weekday
 whose median is ordinary usually means one lucky day, not a reliable pattern.
 
+`rank_revenue_weekdays` orders every observed weekday by average revenue (best
+first) for planning a full upload schedule, and `days_meeting_revenue_share`
+is the percentage of days that hit a daily income goal:
+
+```python
+from ytagent.revenue import days_meeting_revenue_share, rank_revenue_weekdays
+
+print(rank_revenue_weekdays([2.0, 1.0, 5.0]))
+# [('Wednesday', 5.0), ('Monday', 2.0), ('Tuesday', 1.0)]
+print(days_meeting_revenue_share([0.0, 4.0, 6.0, 10.0], 5.0))  # 50.0
+```
+
+For growth, `weekly_total_changes` compares consecutive full weeks of daily
+gains, `milestones_remaining` lists every milestone still ahead, and
+`engagement_rank` places one upload among the rest:
+
+```python
+from ytagent.engagement import engagement_rank
+from ytagent.growth import weekly_total_changes
+from ytagent.milestones import milestones_remaining
+
+print(weekly_total_changes([10] * 7 + [15] * 7))  # [50.0]
+print(milestones_remaining(750)[:2])  # [(1000, 250), (10000, 9250)]
+videos = [
+    {"title": "intro", "likes": 50, "comments": 10, "views": 1000},
+    {"title": "tutorial", "likes": 90, "comments": 10, "views": 1000},
+]
+print(engagement_rank(videos, "intro"))  # (2, 2)
+```
+
 ## Command line
 
 ```bash
@@ -758,6 +788,11 @@ python -m ytagent.cli 1500 4200 --revenue-target 500 --earned 320 --days-left 9
 python -m ytagent.cli 710 2500 --deadline 60
 # ...
 # To qualify in 60 days: 4.83 subs/day, 25.0 watch hours/day
+
+python -m ytagent.cli 750 2500 --all-milestones
+# ...
+# Milestone 1,000: 250 subscribers to go
+# Milestone 10,000: 9,250 subscribers to go
 
 python -m ytagent.cli 1200 100 --shorts-views 4000000 --shorts-deadline 30
 # ...
