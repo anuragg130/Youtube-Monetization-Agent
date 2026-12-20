@@ -979,6 +979,36 @@ def worst_revenue_weekday(daily_revenues: Sequence[float], start_weekday: int = 
     return name, round(average, 2)
 
 
+def median_revenue_by_weekday(daily_revenues: Sequence[float], start_weekday: int = 0) -> Dict[str, float]:
+    """Return the median daily revenue for each day of the week.
+
+    A robust counterpart to :func:`best_revenue_weekday`'s averages: one
+    viral Friday can make every Friday look lucrative in the mean, while the
+    median shows what a typical Friday earns. ``start_weekday`` is the
+    weekday of the first entry (0 = Monday). Weekdays that never occur are
+    left out; the rest appear Monday first, rounded to cents.
+
+    Raises:
+        ValueError: if ``daily_revenues`` is empty, ``start_weekday`` is
+            outside 0-6 or any amount is negative.
+    """
+    if not daily_revenues:
+        raise ValueError("daily_revenues must not be empty")
+    if not 0 <= start_weekday <= 6:
+        raise ValueError("start_weekday must be between 0 and 6")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    buckets: List[List[float]] = [[] for _ in range(7)]
+    for offset, amount in enumerate(daily_revenues):
+        buckets[(start_weekday + offset) % 7].append(amount)
+    return {
+        name: round(statistics.median(bucket), 2)
+        for name, bucket in zip(names, buckets)
+        if bucket
+    }
+
+
 def _weekday_averages(daily_revenues: Sequence[float], start_weekday: int) -> List[Tuple[str, float]]:
     """Return ``(weekday, average)`` for each weekday present, Monday first."""
     if not daily_revenues:
