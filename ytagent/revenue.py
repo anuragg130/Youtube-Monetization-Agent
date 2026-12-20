@@ -518,6 +518,27 @@ def earning_day_share(daily_revenues: Sequence[float]) -> float:
     return round(earning / len(daily_revenues) * 100, 1)
 
 
+def days_meeting_revenue_share(daily_revenues: Sequence[float], threshold: float) -> float:
+    """Return the percentage of days that earned at least ``threshold``.
+
+    Where :func:`earning_day_share` only asks whether a day earned anything,
+    this checks days against a meaningful bar such as a daily income goal:
+    ``[0.0, 4.0, 6.0, 10.0]`` with a threshold of ``5.0`` gives ``50.0``. An
+    empty series gives ``0.0``.
+
+    Raises:
+        ValueError: if ``threshold`` or any amount is negative.
+    """
+    if threshold < 0:
+        raise ValueError("threshold must be non-negative")
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    if not daily_revenues:
+        return 0.0
+    meeting = sum(1 for amount in daily_revenues if amount >= threshold)
+    return round(meeting / len(daily_revenues) * 100, 1)
+
+
 def days_for_revenue_share(daily_revenues: Sequence[float], share: float = 50.0) -> int:
     """Return the fewest days that together earned ``share`` percent of revenue.
 
