@@ -963,6 +963,24 @@ def best_revenue_weekday(daily_revenues: Sequence[float], start_weekday: int = 0
     return name, round(average, 2)
 
 
+def rank_revenue_weekdays(daily_revenues: Sequence[float], start_weekday: int = 0) -> List[Tuple[str, float]]:
+    """Return every observed weekday ranked by average revenue, best first.
+
+    Extends :func:`best_revenue_weekday` and :func:`worst_revenue_weekday`
+    to the full week, which helps plan an upload schedule rather than just
+    picking one day. Each entry is ``(weekday, average_revenue)`` rounded to
+    cents; weekdays that never occur are skipped and ties keep Monday-first
+    order.
+
+    Raises:
+        ValueError: if ``daily_revenues`` is empty, ``start_weekday`` is
+            outside 0-6 or any amount is negative.
+    """
+    averages = _weekday_averages(daily_revenues, start_weekday)
+    ranked = sorted(averages, key=lambda item: -item[1])
+    return [(name, round(average, 2)) for name, average in ranked]
+
+
 def worst_revenue_weekday(daily_revenues: Sequence[float], start_weekday: int = 0) -> Tuple[str, float]:
     """Return ``(weekday, average_revenue)`` for the least lucrative day of the week.
 
