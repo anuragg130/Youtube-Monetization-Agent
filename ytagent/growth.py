@@ -696,3 +696,24 @@ def longest_shortfall_streak(counts: Sequence[float], threshold: float) -> int:
         current = current + 1 if gain < threshold else 0
         worst = max(worst, current)
     return worst
+
+
+def weekly_total_changes(daily_values: Sequence[float], week_length: int = 7) -> List[Optional[float]]:
+    """Return the percentage change between consecutive full weeks of daily values.
+
+    Groups ``daily_values`` (e.g. new subscribers or views per day) with
+    :func:`weekly_totals` but drops a trailing partial week so it doesn't
+    look like a sudden slump. A change after a week totalling zero is
+    ``None`` because it can't be expressed as a percentage: 14 days of ``10``
+    then ``15`` per day gives ``[50.0]``.
+
+    Raises:
+        ValueError: if ``daily_values`` is empty or ``week_length`` < 1.
+    """
+    totals = weekly_totals(daily_values, week_length)
+    if len(daily_values) % week_length:
+        totals = totals[:-1]
+    return [
+        None if previous == 0 else round((current - previous) / previous * 100, 2)
+        for previous, current in zip(totals, totals[1:])
+    ]
