@@ -106,3 +106,35 @@ def eligibility_date(
     if days is None:
         return None
     return (start or date.today()) + timedelta(days=days)
+
+
+def limiting_requirement(
+    subscribers: int,
+    watch_hours_12m: float,
+    subs_per_day: float,
+    watch_hours_per_day: float,
+) -> Optional[str]:
+    """Return which YPP threshold will be met last at the given growth rates.
+
+    Tells a creator where to focus: ``"subscribers"`` or ``"watch_hours"``.
+    A gap with a zero growth rate never closes, so it always outranks one
+    that does. Returns ``None`` when the channel already qualifies, and
+    ``"both"`` when the two gaps close at the same time (or never do).
+
+    Raises:
+        ValueError: if any metric or growth rate is negative.
+    """
+    if subs_per_day < 0 or watch_hours_per_day < 0:
+        raise ValueError("daily growth rates must be non-negative")
+    gap = eligibility_gap(subscribers, watch_hours_12m)
+
+    def days_to_close(needed: float, rate: float) -> float:
+        if needed <= 0:
+            return 0.0
+        return needed / rate if rate else math.inf
+
+    subs_days = days_to_close(gap["subscribers_needed"], subs_per_day)
+    hours_days = days_to_close(gap["watch_hours_needed"], watch_hours_per_day)
+    if subs_days == hours_days:
+        return "both" if subs_days else None
+    return "subscribers" if subs_days > hours_days else "watch_hours"
