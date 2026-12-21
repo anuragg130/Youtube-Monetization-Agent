@@ -171,3 +171,16 @@ def test_main_lists_all_remaining_milestones(capsys):
 def test_main_all_milestones_when_none_left(capsys):
     assert main(["10000000", "5000", "--all-milestones"]) == 0
     assert "Remaining milestones: none" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "subscribers, shorts_views, expected",
+    [
+        ("800", "12000000", "Shorts route: 200 more subscribers needed"),
+        ("1200", "8000000", "Shorts route: 2,000,000 more Shorts views needed"),
+        ("800", "8000000", "Shorts route: 2,000,000 more Shorts views and 200 more subscribers needed"),
+    ],
+)
+def test_main_shorts_route_lists_only_unmet_requirements(subscribers, shorts_views, expected, capsys):
+    main([subscribers, "100", "--shorts-views", shorts_views])
+    assert expected in capsys.readouterr().out.splitlines()

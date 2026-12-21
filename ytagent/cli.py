@@ -112,8 +112,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             surplus = shorts_views_surplus(args.shorts_views)
             print(f"Shorts route: eligible ({surplus:,} views of cushion)")
         else:
-            needed = shorts_gap(args.subscribers, args.shorts_views)["shorts_views_needed"]
-            print(f"Shorts route: {needed:,} more Shorts views needed")
+            gap = shorts_gap(args.subscribers, args.shorts_views)
+            missing = []
+            if gap["shorts_views_needed"]:
+                missing.append(f"{gap['shorts_views_needed']:,} more Shorts views")
+            if gap["subscribers_needed"]:
+                missing.append(f"{gap['subscribers_needed']:,} more subscribers")
+            print(f"Shorts route: {' and '.join(missing)} needed")
             if args.shorts_views_per_day:
                 days = days_to_shorts_eligibility(
                     args.subscribers, args.shorts_views, args.subs_per_day, args.shorts_views_per_day
