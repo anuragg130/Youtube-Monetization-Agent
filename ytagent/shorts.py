@@ -175,3 +175,36 @@ def trailing_shorts_views(daily_views: Sequence[int]) -> List[int]:
             running -= daily_views[i - SHORTS_WINDOW_DAYS]
         totals.append(running)
     return totals
+
+
+def limiting_shorts_requirement(
+    subscribers: int,
+    shorts_views_90d: int,
+    subs_per_day: float,
+    shorts_views_per_day: float,
+) -> Optional[str]:
+    """Return which Shorts-route threshold will be met last at the given rates.
+
+    The Shorts counterpart of :func:`ytagent.progress.limiting_requirement`:
+    ``"subscribers"`` or ``"shorts_views"`` says where to focus. A gap with
+    a zero growth rate never closes, so it outranks one that does. Returns
+    ``None`` when already eligible and ``"both"`` when the gaps close on the
+    same day (or neither ever does).
+
+    Raises:
+        ValueError: if any metric or growth rate is negative.
+    """
+    if subs_per_day < 0 or shorts_views_per_day < 0:
+        raise ValueError("daily growth rates must be non-negative")
+    gap = shorts_gap(subscribers, shorts_views_90d)
+
+    def days_to_close(needed: int, rate: float) -> float:
+        if needed <= 0:
+            return 0.0
+        return needed / rate if rate else math.inf
+
+    subs_days = days_to_close(gap["subscribers_needed"], subs_per_day)
+    views_days = days_to_close(gap["shorts_views_needed"], shorts_views_per_day)
+    if subs_days == views_days:
+        return "both" if subs_days else None
+    return "subscribers" if subs_days > views_days else "shorts_views"
