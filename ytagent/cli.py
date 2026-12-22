@@ -11,7 +11,7 @@ Example::
 import argparse
 from typing import List, Optional
 
-from ytagent.eligibility import is_eligible, watch_hours_surplus
+from ytagent.eligibility import is_eligible, subscriber_surplus, watch_hours_surplus
 from ytagent.milestones import (
     days_to_next_milestone,
     milestone_progress,
@@ -101,6 +101,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(build_report(args.subscribers, args.watch_hours, args.subs_per_day, args.hours_per_day))
     if is_eligible(args.subscribers, args.watch_hours):
         print(f"Watch hours cushion: {watch_hours_surplus(args.watch_hours):,.1f} above the 4,000-hour threshold")
+        print(f"Subscriber cushion: {subscriber_surplus(args.subscribers):,} above the 1,000-subscriber threshold")
     if args.deadline is not None and not is_eligible(args.subscribers, args.watch_hours):
         pace = required_daily_growth(args.subscribers, args.watch_hours, args.deadline)
         print(

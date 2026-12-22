@@ -140,6 +140,13 @@ def test_main_reports_watch_hours_cushion_when_eligible(capsys):
     assert "cushion" not in capsys.readouterr().out
 
 
+def test_main_reports_subscriber_cushion_when_eligible(capsys):
+    main(["1500", "4750"])
+    assert "Subscriber cushion: 500 above the 1,000-subscriber threshold" in capsys.readouterr().out
+    main(["1500", "3000"])
+    assert "Subscriber cushion" not in capsys.readouterr().out
+
+
 def test_main_reports_shorts_cushion(capsys):
     main(["1200", "100", "--shorts-views", "12500000"])
     assert "Shorts route: eligible (2,500,000 views of cushion)" in capsys.readouterr().out
