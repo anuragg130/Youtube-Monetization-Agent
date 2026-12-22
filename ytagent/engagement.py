@@ -903,3 +903,26 @@ def median_shares_per_thousand_views(videos: Iterable[Mapping[str, object]]) -> 
     if not rates:
         return 0.0
     return round(statistics.median(rates), 2)
+
+
+def median_average_percentage_viewed(videos: Iterable[Mapping[str, object]]) -> float:
+    """Return the median per-video average percentage viewed.
+
+    A typical retention baseline for
+    :func:`average_percentage_viewed_by_video`: an upload well below it is
+    losing viewers earlier than the channel's usual video. Each item needs
+    ``avg_view_duration_seconds`` and ``length_seconds`` keys; values are
+    capped at 100% as in :func:`average_percentage_viewed`. Returns 0.0 for
+    an empty collection.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if a duration is negative or a length is not positive.
+    """
+    percentages = [
+        average_percentage_viewed(video["avg_view_duration_seconds"], video["length_seconds"])
+        for video in videos
+    ]
+    if not percentages:
+        return 0.0
+    return round(statistics.median(percentages), 1)
