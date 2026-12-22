@@ -49,3 +49,18 @@ def watch_hours_surplus(watch_hours_12m: float) -> float:
     if watch_hours_12m < 0:
         raise ValueError("watch hours must be non-negative")
     return round(max(0.0, watch_hours_12m - WATCH_HOURS_THRESHOLD), 1)
+
+
+def subscriber_surplus(subscribers: int) -> int:
+    """Return how many subscribers sit above the 1,000-subscriber threshold.
+
+    Companion to :func:`watch_hours_surplus`: unsubscribes can push a
+    channel back under the requirement, so this is the cushion it can lose
+    before YPP eligibility is at risk. Returns 0 when below the threshold.
+
+    Raises:
+        ValueError: if ``subscribers`` is negative.
+    """
+    if subscribers < 0:
+        raise ValueError("subscribers must be non-negative")
+    return max(0, subscribers - SUBSCRIBER_THRESHOLD)
