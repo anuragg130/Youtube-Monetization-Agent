@@ -926,3 +926,29 @@ def median_average_percentage_viewed(videos: Iterable[Mapping[str, object]]) -> 
     if not percentages:
         return 0.0
     return round(statistics.median(percentages), 1)
+
+
+def below_median_retention_videos(
+    videos: Iterable[Mapping[str, object]], margin: float = 10.0
+) -> List[Tuple[str, float]]:
+    """Return videos whose retention trails the channel median by more than ``margin`` points.
+
+    Builds on :func:`average_percentage_viewed_by_video` and
+    :func:`median_average_percentage_viewed` to flag uploads that lose
+    viewers noticeably earlier than the channel's typical video. Returns
+    ``(title, average_percentage_viewed)`` pairs sorted from weakest to
+    strongest retention.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if ``margin`` is negative, titles repeat, a duration is
+            negative or a length is not positive.
+    """
+    if margin < 0:
+        raise ValueError("margin must be non-negative")
+    retention = average_percentage_viewed_by_video(videos)
+    if not retention:
+        return []
+    baseline = statistics.median(retention.values())
+    flagged = [(title, pct) for title, pct in retention.items() if baseline - pct > margin]
+    return sorted(flagged, key=lambda item: (item[1], item[0]))
