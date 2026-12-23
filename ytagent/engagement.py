@@ -952,3 +952,25 @@ def below_median_retention_videos(
     baseline = statistics.median(retention.values())
     flagged = [(title, pct) for title, pct in retention.items() if baseline - pct > margin]
     return sorted(flagged, key=lambda item: (item[1], item[0]))
+
+
+def top_videos_by_retention(
+    videos: Iterable[Mapping[str, object]], n: int = 3
+) -> List[Tuple[str, float]]:
+    """Return the ``n`` videos with the highest average percentage viewed.
+
+    The retention counterpart of :func:`top_videos_by_engagement`: it ranks
+    uploads by :func:`average_percentage_viewed_by_video` so the formats that
+    hold attention best stand out. Returns ``(title, percentage)`` pairs,
+    highest first; ties are broken alphabetically by title.
+
+    Raises:
+        KeyError: if a video is missing a required key.
+        ValueError: if ``n`` is less than 1, titles repeat, a duration is
+            negative or a length is not positive.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    retention = average_percentage_viewed_by_video(videos)
+    ranked = sorted(retention.items(), key=lambda item: (-item[1], item[0]))
+    return ranked[:n]
