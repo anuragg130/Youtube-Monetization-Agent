@@ -974,3 +974,24 @@ def top_videos_by_retention(
     retention = average_percentage_viewed_by_video(videos)
     ranked = sorted(retention.items(), key=lambda item: (-item[1], item[0]))
     return ranked[:n]
+
+
+def top_videos_by_shares_per_thousand_views(
+    videos: Iterable[Mapping[str, object]], n: int = 3
+) -> List[Tuple[str, float]]:
+    """Return the ``n`` videos that are shared most often relative to reach.
+
+    Ranks uploads by :func:`shares_per_thousand_views_by_video`, so a small
+    video that people keep passing on can outrank a big one that is merely
+    watched. Returns ``(title, rate)`` pairs, highest first; ties are broken
+    alphabetically by title. Videos with no views have a rate of 0.0.
+
+    Raises:
+        KeyError: if a video is missing ``title``, ``shares`` or ``views``.
+        ValueError: if ``n`` is less than 1, titles repeat or a count is negative.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    rates = shares_per_thousand_views_by_video(videos)
+    ranked = sorted(rates.items(), key=lambda item: (-item[1], item[0]))
+    return ranked[:n]
