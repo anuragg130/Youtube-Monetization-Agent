@@ -995,3 +995,24 @@ def top_videos_by_shares_per_thousand_views(
     rates = shares_per_thousand_views_by_video(videos)
     ranked = sorted(rates.items(), key=lambda item: (-item[1], item[0]))
     return ranked[:n]
+
+
+def top_videos_by_comments_per_thousand_views(
+    videos: Iterable[Mapping[str, object]], n: int = 3
+) -> List[Tuple[str, float]]:
+    """Return the ``n`` videos that draw the most comments relative to reach.
+
+    Ranks uploads by :func:`comments_per_thousand_views_by_video`, surfacing
+    the topics that start conversations rather than the ones that simply
+    rack up views. Returns ``(title, rate)`` pairs, highest first; ties are
+    broken alphabetically by title. Videos with no views have a rate of 0.0.
+
+    Raises:
+        KeyError: if a video is missing ``title``, ``comments`` or ``views``.
+        ValueError: if ``n`` is less than 1, titles repeat or a count is negative.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    rates = comments_per_thousand_views_by_video(videos)
+    ranked = sorted(rates.items(), key=lambda item: (-item[1], item[0]))
+    return ranked[:n]
