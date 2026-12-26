@@ -717,3 +717,26 @@ def weekly_total_changes(daily_values: Sequence[float], week_length: int = 7) ->
         None if previous == 0 else round((current - previous) / previous * 100, 2)
         for previous, current in zip(totals, totals[1:])
     ]
+
+
+def new_high_days(counts: Sequence[float]) -> List[int]:
+    """Return the indices of days that set a new all-time high.
+
+    A day counts when its value is strictly above every earlier value, so
+    the first day is never included (there is nothing to beat yet) and a
+    plateau at the previous high does not count again. For example
+    ``[100, 120, 115, 130, 130, 150]`` gives ``[1, 3, 5]``. Pair it with
+    :func:`days_since_peak` to see how often a channel breaks records.
+
+    Raises:
+        ValueError: if ``counts`` is empty.
+    """
+    if not counts:
+        raise ValueError("counts must not be empty")
+    highs = []
+    best = counts[0]
+    for index, value in enumerate(counts[1:], start=1):
+        if value > best:
+            highs.append(index)
+            best = value
+    return highs
