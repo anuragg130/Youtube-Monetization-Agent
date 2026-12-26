@@ -740,3 +740,23 @@ def new_high_days(counts: Sequence[float]) -> List[int]:
             highs.append(index)
             best = value
     return highs
+
+
+def gain_to_loss_ratio(counts: Sequence[float]) -> Optional[float]:
+    """Return total day-over-day gains divided by total day-over-day losses.
+
+    A ratio of ``3.0`` means the channel gained three subscribers for every
+    one it lost along the way, which separates steady growth from a noisy
+    series that merely ends higher. ``[100, 130, 120, 150]`` has gains of 60
+    and losses of 10, giving ``6.0``. Returns ``None`` when nothing was lost,
+    since the ratio is unbounded. Rounded to two decimals.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    changes = daily_changes(counts)
+    gained = sum(change for change in changes if change > 0)
+    lost = -sum(change for change in changes if change < 0)
+    if lost == 0:
+        return None
+    return round(gained / lost, 2)
