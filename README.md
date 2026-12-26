@@ -776,6 +776,32 @@ print(shares["Sunday"])  # 31.25
 print(milestones_within(400, 100, 100))  # [(500, 1), (1000, 6), (10000, 96)]
 ```
 
+### Best and worst uploads by retention and like rate
+
+`top_videos_by_retention` / `bottom_videos_by_retention` rank uploads by
+average percentage viewed, and `top_videos_by_likes_per_thousand_views` /
+`bottom_videos_by_likes_per_thousand_views` rank them by likes per 1,000
+views. Each returns `(title, value)` pairs, with ties broken by title:
+
+```python
+from ytagent.engagement import (
+    bottom_videos_by_likes_per_thousand_views,
+    bottom_videos_by_retention,
+    top_videos_by_likes_per_thousand_views,
+    top_videos_by_retention,
+)
+
+videos = [
+    {"title": "Tutorial", "likes": 300, "views": 10_000, "avg_view_duration_seconds": 300, "length_seconds": 600},
+    {"title": "Vlog", "likes": 2_000, "views": 500_000, "avg_view_duration_seconds": 60, "length_seconds": 600},
+    {"title": "Short", "likes": 90, "views": 1_500, "avg_view_duration_seconds": 50, "length_seconds": 60},
+]
+print(top_videos_by_retention(videos, n=1))  # [('Short', 83.3)]
+print(bottom_videos_by_retention(videos, n=1))  # [('Vlog', 10.0)]
+print(top_videos_by_likes_per_thousand_views(videos, n=1))  # [('Short', 60.0)]
+print(bottom_videos_by_likes_per_thousand_views(videos, n=1))  # [('Vlog', 4.0)]
+```
+
 ## Command line
 
 ```bash
