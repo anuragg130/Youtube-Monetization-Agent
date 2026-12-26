@@ -802,6 +802,24 @@ print(top_videos_by_likes_per_thousand_views(videos, n=1))  # [('Short', 60.0)]
 print(bottom_videos_by_likes_per_thousand_views(videos, n=1))  # [('Vlog', 4.0)]
 ```
 
+### Record days, gain/loss balance and view concentration
+
+`new_high_days` lists the days that beat every earlier value,
+`gain_to_loss_ratio` compares total daily gains with total daily losses
+(`None` when nothing was lost), `view_gini` scores how unevenly views are
+spread across uploads, and `gain_share_by_weekday` shows which weekdays the
+growth actually came from:
+
+```python
+from ytagent.engagement import view_gini
+from ytagent.growth import gain_to_loss_ratio, new_high_days
+
+subscribers = [100, 120, 115, 130, 130, 150]
+print(new_high_days(subscribers))       # [1, 3, 5]
+print(gain_to_loss_ratio(subscribers))  # 11.0
+print(view_gini([{"views": 0}, {"views": 0}, {"views": 0}, {"views": 1000}]))  # 0.75
+```
+
 ## Command line
 
 ```bash
