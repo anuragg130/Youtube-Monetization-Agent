@@ -1061,3 +1061,24 @@ def bottom_videos_by_retention(
     retention = average_percentage_viewed_by_video(videos)
     ranked = sorted(retention.items(), key=lambda item: (item[1], item[0]))
     return ranked[:n]
+
+
+def bottom_videos_by_likes_per_thousand_views(
+    videos: Iterable[Mapping[str, object]], n: int = 3
+) -> List[Tuple[str, float]]:
+    """Return the ``n`` videos that earn the fewest likes relative to reach.
+
+    The counterpart of :func:`top_videos_by_likes_per_thousand_views`: a low
+    like rate on a well-watched upload often means the title or thumbnail
+    over-promised. Returns ``(title, rate)`` pairs, lowest first; ties are
+    broken alphabetically by title. Videos with no views have a rate of 0.0.
+
+    Raises:
+        KeyError: if a video is missing ``title``, ``likes`` or ``views``.
+        ValueError: if ``n`` is less than 1, titles repeat or a count is negative.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    rates = likes_per_thousand_views_by_video(videos)
+    ranked = sorted(rates.items(), key=lambda item: (item[1], item[0]))
+    return ranked[:n]
