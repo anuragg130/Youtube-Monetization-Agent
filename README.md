@@ -828,7 +828,15 @@ python -m ytagent.cli 710 2500 --subs-per-day 22.5 --hours-per-day 40
 # Subscribers: 71.0% (290 needed)
 # Watch hours: 62.5% (1500.0 needed)
 # Estimated days: 38
+# Bottleneck: watch hours
+```
 
+When daily growth rates are given, the report ends with a `Bottleneck` line
+naming the requirement that will be met last (from
+`ytagent.progress.limiting_requirement`), so you know whether to focus on
+subscribers or watch hours.
+
+```bash
 python -m ytagent.cli 1500 4200 --daily-views 2000 --rpm 3 --monetized-share 0.6
 # Eligible for the YouTube Partner Program.
 # Projected 30-day revenue: $108.00
