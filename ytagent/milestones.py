@@ -233,3 +233,21 @@ def milestones_within(subscribers: int, subs_per_day: float, days: int) -> List[
             break
         reachable.append((milestone, day))
     return reachable
+
+
+def subs_per_day_for_next_milestone(subscribers: int, days: int) -> Optional[float]:
+    """Return the daily subscriber gain needed to reach :func:`next_milestone` within ``days``.
+
+    The inverse of :func:`days_to_next_milestone`: 750 subscribers need
+    ``25.0`` a day to hit 1,000 in 10 days. The result is rounded to two
+    decimals and ``None`` once every milestone is passed.
+
+    Raises:
+        ValueError: if ``subscribers`` is negative or ``days`` is below 1.
+    """
+    if days < 1:
+        raise ValueError("days must be at least 1")
+    gap = subscribers_to_next_milestone(subscribers)
+    if gap is None:
+        return None
+    return round(gap / days, 2)
