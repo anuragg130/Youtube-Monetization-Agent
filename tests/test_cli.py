@@ -191,3 +191,13 @@ def test_main_all_milestones_when_none_left(capsys):
 def test_main_shorts_route_lists_only_unmet_requirements(subscribers, shorts_views, expected, capsys):
     main([subscribers, "100", "--shorts-views", shorts_views])
     assert expected in capsys.readouterr().out.splitlines()
+
+
+def test_report_names_the_bottleneck():
+    # 290 subs at 22.5/day takes 13 days; 1,500 hours at 40/day takes 38.
+    assert "Bottleneck: watch hours" in build_report(710, 2500, subs_per_day=22.5, hours_per_day=40)
+    assert "Bottleneck: subscribers" in build_report(710, 3990, subs_per_day=1, hours_per_day=40)
+
+
+def test_report_omits_bottleneck_without_rates():
+    assert "Bottleneck" not in build_report(710, 2500)

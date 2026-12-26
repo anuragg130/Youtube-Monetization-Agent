@@ -18,7 +18,13 @@ from ytagent.milestones import (
     milestones_remaining,
     subscribers_to_next_milestone,
 )
-from ytagent.progress import days_to_eligibility, eligibility_gap, progress_percent, required_daily_growth
+from ytagent.progress import (
+    days_to_eligibility,
+    eligibility_gap,
+    limiting_requirement,
+    progress_percent,
+    required_daily_growth,
+)
 from ytagent.revenue import daily_revenue_needed, project_monthly_revenue, rpm_needed_for_target
 from ytagent.shorts import (
     days_to_shorts_eligibility,
@@ -44,6 +50,10 @@ def build_report(subscribers: int, watch_hours: float, subs_per_day: float = 0.0
     if subs_per_day or hours_per_day:
         days = days_to_eligibility(subscribers, watch_hours, subs_per_day, hours_per_day)
         lines.append("Estimated days: never at current rates" if days is None else f"Estimated days: {days}")
+        bottleneck = limiting_requirement(subscribers, watch_hours, subs_per_day, hours_per_day)
+        labels = {"subscribers": "subscribers", "watch_hours": "watch hours", "both": "subscribers and watch hours"}
+        if bottleneck is not None:
+            lines.append(f"Bottleneck: {labels[bottleneck]}")
     return "\n".join(lines)
 
 
