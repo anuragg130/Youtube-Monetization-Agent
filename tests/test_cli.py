@@ -201,3 +201,18 @@ def test_report_names_the_bottleneck():
 
 def test_report_omits_bottleneck_without_rates():
     assert "Bottleneck" not in build_report(710, 2500)
+
+
+def test_main_reports_milestone_deadline_pace(capsys):
+    assert main(["750", "2500", "--milestone-deadline", "10"]) == 0
+    assert "To reach 1,000 in 10 days: 25.00 subs/day" in capsys.readouterr().out
+
+
+def test_main_milestone_deadline_when_all_reached(capsys):
+    main(["10000000", "5000", "--milestone-deadline", "30"])
+    assert "Milestone pace: all milestones reached" in capsys.readouterr().out
+
+
+def test_main_rejects_non_positive_milestone_deadline():
+    with pytest.raises(SystemExit):
+        main(["750", "2500", "--milestone-deadline", "0"])

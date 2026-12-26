@@ -7,6 +7,7 @@ Example::
     python -m ytagent.cli 1200 100 --shorts-views 4000000 --shorts-deadline 30
     python -m ytagent.cli 1500 4200 --daily-views 2000 --monthly-goal 300
     python -m ytagent.cli 750 2500 --all-milestones
+    python -m ytagent.cli 750 2500 --milestone-deadline 10
 """
 import argparse
 from typing import List, Optional
@@ -16,6 +17,7 @@ from ytagent.milestones import (
     days_to_next_milestone,
     milestone_progress,
     milestones_remaining,
+    subs_per_day_for_next_milestone,
     subscribers_to_next_milestone,
 )
 from ytagent.progress import (
@@ -86,6 +88,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument(
         "--all-milestones", action="store_true", help="list every remaining milestone and the subscribers needed"
     )
+    parser.add_argument(
+        "--milestone-deadline",
+        type=int,
+        metavar="DAYS",
+        help="show the daily subscriber gain needed to reach the next milestone within DAYS",
+    )
     parser.add_argument("--revenue-target", type=float, help="monthly revenue goal, for a daily pace check")
     parser.add_argument("--earned", type=float, default=0.0, help="revenue earned so far this month")
     parser.add_argument("--days-left", type=int, default=30, help="days remaining in the month")
@@ -97,6 +105,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         parser.error("--deadline must be at least 1")
     if args.monthly_goal is not None and args.daily_views is None:
         parser.error("--monthly-goal requires --daily-views")
+    if args.milestone_deadline is not None and args.milestone_deadline < 1:
+        parser.error("--milestone-deadline must be at least 1")
     if args.shorts_deadline is not None and args.shorts_deadline < 1:
         parser.error("--shorts-deadline must be at least 1")
     if not 0 <= args.monetized_share <= 1:
@@ -150,6 +160,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             eta = "" if days is None else f", ~{days} days"
             print(f"Next milestone: {target:,} subscribers ({pct}%{eta})")
             print(f"Subscribers to go: {subscribers_to_next_milestone(args.subscribers):,}")
+    if args.milestone_deadline is not None:
+        pace = subs_per_day_for_next_milestone(args.subscribers, args.milestone_deadline)
+        if pace is None:
+            print("Milestone pace: all milestones reached")
+        else:
+            target = subscribers_to_next_milestone(args.subscribers) + args.subscribers
+            print(f"To reach {target:,} in {args.milestone_deadline} days: {pace:,.2f} subs/day")
     if args.all_milestones:
         remaining = milestones_remaining(args.subscribers)
         if not remaining:
