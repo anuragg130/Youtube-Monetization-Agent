@@ -522,3 +522,31 @@ def worst_gain_weekday(df: pd.DataFrame, column: str = "new_subscribers") -> Dic
     means = average_gain_by_weekday(df, column)
     weekday = means.idxmin()
     return {"weekday": weekday, "average_gain": round(float(means[weekday]), 2)}
+
+
+def gain_share_by_weekday(df: pd.DataFrame, column: str = "new_subscribers") -> pd.Series:
+    """Return the percentage of the total gain in ``column`` earned on each weekday.
+
+    Where :func:`average_gain_by_weekday` shows a typical day, this shows
+    where the growth actually came from, so a weekday that appears often in
+    the export carries proportionally more weight. Skips the first row (no
+    prior day), is indexed by weekday name in calendar order and rounds to
+    two decimals. Every share is 0.0 when the total gain is zero.
+
+    Raises:
+        ValueError: if a required column is missing, ``column`` is not a gain
+            column, or there are fewer than two rows.
+    """
+    gains = add_daily_gains(df)
+    if column not in ("new_subscribers", "new_watch_hours"):
+        raise ValueError("column must be 'new_subscribers' or 'new_watch_hours'")
+    if len(gains) < 2:
+        raise ValueError("need at least two rows")
+    gains = gains.iloc[1:]
+    order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    totals = gains.groupby(gains["date"].dt.day_name())[column].sum()
+    totals = totals.reindex([day for day in order if day in totals.index])
+    grand_total = totals.sum()
+    if grand_total == 0:
+        return totals * 0.0
+    return (totals / grand_total * 100).round(2)
