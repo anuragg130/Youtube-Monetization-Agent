@@ -514,6 +514,15 @@ print(average_dry_streak(daily))  # 1.5
 print(days_between_milestones([90, 120, 480, 510, 1020]))  # {500: 2, 1000: 1}
 ```
 
+To plan against a deadline instead, `subs_per_day_for_next_milestone` gives
+the daily gain needed to reach the next milestone in time:
+
+```python
+from ytagent.milestones import subs_per_day_for_next_milestone
+
+print(subs_per_day_for_next_milestone(750, 10))  # 25.0
+```
+
 ### Weekday earnings and best growth stretch
 
 `revenue_by_weekday` totals daily earnings per day of the week (pass the
@@ -858,6 +867,10 @@ python -m ytagent.cli 750 2500 --all-milestones
 # ...
 # Milestone 1,000: 250 subscribers to go
 # Milestone 10,000: 9,250 subscribers to go
+
+python -m ytagent.cli 750 2500 --milestone-deadline 10
+# ...
+# To reach 1,000 in 10 days: 25.00 subs/day
 
 python -m ytagent.cli 1200 100 --shorts-views 4000000 --shorts-deadline 30
 # ...
