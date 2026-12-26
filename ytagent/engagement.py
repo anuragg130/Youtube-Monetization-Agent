@@ -773,6 +773,28 @@ def low_view_share(videos: Iterable[Mapping[str, object]], factor: float = 0.25)
     return len(flagged) / len(catalogue) * 100
 
 
+def view_gini(videos: Iterable[Mapping[str, object]]) -> float:
+    """Return the Gini coefficient of views across the catalogue.
+
+    A single 0-1 score for how unevenly views are spread: ``0.0`` means
+    every video earns the same views, values near ``1.0`` mean one upload
+    takes almost all of them. Complements :func:`top_videos_view_share`,
+    which depends on the choice of ``n``. Each item needs a ``views`` key;
+    an empty or zero-view catalogue gives 0.0. Uses
+    :func:`ytagent.revenue.revenue_gini` for the calculation.
+
+    Raises:
+        KeyError: if a video is missing ``views``.
+        ValueError: if any view count is negative.
+    """
+    from ytagent.revenue import revenue_gini
+
+    views = [video["views"] for video in videos]
+    if any(count < 0 for count in views):
+        raise ValueError("view counts must be non-negative")
+    return revenue_gini(views)
+
+
 def average_percentage_viewed_by_video(videos: Iterable[Mapping[str, object]]) -> Dict[str, float]:
     """Return a ``{title: average_percentage_viewed}`` mapping for every video.
 
