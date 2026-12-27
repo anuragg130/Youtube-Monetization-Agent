@@ -271,3 +271,22 @@ def slowest_milestone_gap(daily_subscribers: Sequence[int]) -> Optional[Tuple[in
         return None
     milestone = max(sorted(gaps), key=lambda m: gaps[m])
     return milestone, gaps[milestone]
+
+
+def fastest_milestone_gap(daily_subscribers: Sequence[int]) -> Optional[Tuple[int, int]]:
+    """Return ``(milestone, days)`` for the milestone reached quickest after the previous one.
+
+    The counterpart of :func:`slowest_milestone_gap`, built on the same
+    gaps from :func:`days_between_milestones`.
+    ``[90, 120, 200, 300, 480, 510, 1020]`` reaches 500 four days after 100
+    and 1,000 one day after 500, giving ``(1000, 1)``. Ties go to the smaller
+    milestone. Returns ``None`` when fewer than two milestones were crossed.
+
+    Raises:
+        ValueError: if the series is empty or contains a negative count.
+    """
+    gaps = days_between_milestones(daily_subscribers)
+    if not gaps:
+        return None
+    milestone = min(sorted(gaps), key=lambda m: gaps[m])
+    return milestone, gaps[milestone]
