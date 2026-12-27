@@ -208,3 +208,24 @@ def limiting_shorts_requirement(
     if subs_days == views_days:
         return "both" if subs_days else None
     return "subscribers" if subs_days > views_days else "shorts_views"
+
+
+def first_shorts_threshold_day(
+    daily_views: Sequence[int], threshold: int = SHORTS_VIEWS_THRESHOLD
+) -> Optional[int]:
+    """Return the first day index whose rolling 90-day Shorts views reach ``threshold``.
+
+    Scans :func:`trailing_shorts_views`, so it answers "on which day did the
+    channel first clear the 10M Shorts-view bar?" for a historical export.
+    Returns ``None`` if the threshold is never reached. A custom
+    ``threshold`` makes it easy to track intermediate goals (e.g. 5M).
+
+    Raises:
+        ValueError: if ``threshold`` is not positive or any daily count is negative.
+    """
+    if threshold <= 0:
+        raise ValueError("threshold must be positive")
+    for day, total in enumerate(trailing_shorts_views(daily_views)):
+        if total >= threshold:
+            return day
+    return None
