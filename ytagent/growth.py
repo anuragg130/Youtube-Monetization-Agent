@@ -786,3 +786,21 @@ def longest_record_drought(counts: Sequence[float]) -> int:
             current += 1
             longest = max(longest, current)
     return longest
+
+
+def average_up_day_gain(counts: Sequence[float]) -> Optional[float]:
+    """Return the mean gain across only the days that grew.
+
+    Where :func:`average_daily_growth` blends good and bad days together,
+    this shows how big a typical growing day is, which pairs well with
+    :func:`positive_day_share`. ``[100, 130, 120, 150, 150]`` grows by 30
+    on two days, giving ``30.0``. Returns ``None`` when no day grew.
+    Rounded to two decimals.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    gains = [change for change in daily_changes(counts) if change > 0]
+    if not gains:
+        return None
+    return round(statistics.mean(gains), 2)
