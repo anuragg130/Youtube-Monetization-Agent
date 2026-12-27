@@ -829,6 +829,39 @@ print(gain_to_loss_ratio(subscribers))  # 11.0
 print(view_gini([{"views": 0}, {"views": 0}, {"views": 0}, {"views": 1000}]))  # 0.75
 ```
 
+### Record droughts, slow milestones and threshold dates
+
+`longest_record_drought` measures the longest stretch without a new
+subscriber high, `slowest_milestone_gap` names the milestone that took the
+longest after the previous one, `first_shorts_threshold_day` finds the day the
+rolling 90-day Shorts views first cleared 10M, and
+`bottom_videos_by_shares_per_thousand_views` lists the uploads viewers pass on
+least. For pandas exports, `first_date_reaching` dates when a cumulative
+column first hit a value:
+
+```python
+from ytagent.engagement import bottom_videos_by_shares_per_thousand_views
+from ytagent.growth import longest_record_drought
+from ytagent.milestones import slowest_milestone_gap
+from ytagent.shorts import first_shorts_threshold_day
+
+print(longest_record_drought([100, 120, 115, 110, 130, 125]))  # 2
+print(slowest_milestone_gap([90, 120, 200, 300, 480, 510, 1020]))  # (500, 4)
+print(first_shorts_threshold_day([2_000_000, 3_000_000, 4_000_000, 1_500_000]))  # 3
+videos = [
+    {"title": "Viral", "shares": 500, "views": 500_000},
+    {"title": "Guide", "shares": 60, "views": 2_000},
+]
+print(bottom_videos_by_shares_per_thousand_views(videos, n=1))  # [('Viral', 1.0)]
+```
+
+```python
+from ytagent.frame import first_date_reaching
+
+first_date_reaching(df, 1_000)  # Timestamp of the 1K-subscriber day, or None
+first_date_reaching(df, 4_000, "watch_hours")
+```
+
 ## Command line
 
 ```bash
