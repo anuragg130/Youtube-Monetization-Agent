@@ -760,3 +760,29 @@ def gain_to_loss_ratio(counts: Sequence[float]) -> Optional[float]:
     if lost == 0:
         return None
     return round(gained / lost, 2)
+
+
+def longest_record_drought(counts: Sequence[float]) -> int:
+    """Return the longest run of consecutive days without a new all-time high.
+
+    Complements :func:`new_high_days`: where that lists the record-setting
+    days, this measures the worst stretch between them (including any
+    trailing stretch since the last record). The first day sets the initial
+    high, so ``[100, 120, 115, 110, 130, 125]`` gives ``2`` (days 2-3).
+    A series that sets a record every day gives ``0``.
+
+    Raises:
+        ValueError: if ``counts`` is empty.
+    """
+    if not counts:
+        raise ValueError("counts must not be empty")
+    longest = current = 0
+    best = counts[0]
+    for value in counts[1:]:
+        if value > best:
+            best = value
+            current = 0
+        else:
+            current += 1
+            longest = max(longest, current)
+    return longest
