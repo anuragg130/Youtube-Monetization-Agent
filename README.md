@@ -881,6 +881,21 @@ print(average_up_day_gain(subscribers))    # 30.0
 print(average_down_day_loss(subscribers))  # 10.0
 ```
 
+### Typical milestone pace and record-setting runs
+
+`average_milestone_gap` gives the mean days between consecutive milestones,
+sitting between `fastest_milestone_gap` and `slowest_milestone_gap`.
+`longest_new_high_streak` counts the longest run of back-to-back days that
+each beat the previous all-time high:
+
+```python
+from ytagent.growth import longest_new_high_streak
+from ytagent.milestones import average_milestone_gap
+
+print(average_milestone_gap([90, 120, 200, 300, 480, 510, 1020]))  # 2.5
+print(longest_new_high_streak([100, 120, 130, 125, 140, 150, 160]))  # 3
+```
+
 ## Command line
 
 ```bash
