@@ -804,3 +804,20 @@ def average_up_day_gain(counts: Sequence[float]) -> Optional[float]:
     if not gains:
         return None
     return round(statistics.mean(gains), 2)
+
+
+def average_down_day_loss(counts: Sequence[float]) -> Optional[float]:
+    """Return the mean size of the drops on days that shrank, as a positive number.
+
+    The mirror of :func:`average_up_day_gain`: comparing the two shows
+    whether losing days are small blips or real setbacks.
+    ``[100, 130, 120, 150, 140, 140]`` falls by 10 twice, giving ``10.0``.
+    Returns ``None`` when no day shrank. Rounded to two decimals.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    losses = [-change for change in daily_changes(counts) if change < 0]
+    if not losses:
+        return None
+    return round(statistics.mean(losses), 2)
