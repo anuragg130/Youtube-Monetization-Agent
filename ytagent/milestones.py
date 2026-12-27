@@ -290,3 +290,21 @@ def fastest_milestone_gap(daily_subscribers: Sequence[int]) -> Optional[Tuple[in
         return None
     milestone = min(sorted(gaps), key=lambda m: gaps[m])
     return milestone, gaps[milestone]
+
+
+def average_milestone_gap(daily_subscribers: Sequence[int]) -> Optional[float]:
+    """Return the mean number of days between consecutive milestones.
+
+    Averages the gaps from :func:`days_between_milestones`, sitting between
+    :func:`fastest_milestone_gap` and :func:`slowest_milestone_gap`.
+    ``[90, 120, 200, 300, 480, 510, 1020]`` takes 4 days from 100 to 500 and
+    1 day from 500 to 1,000, giving ``2.5``. Returns ``None`` when fewer than
+    two milestones were crossed.
+
+    Raises:
+        ValueError: if the series is empty or contains a negative count.
+    """
+    gaps = days_between_milestones(daily_subscribers)
+    if not gaps:
+        return None
+    return round(sum(gaps.values()) / len(gaps), 2)
