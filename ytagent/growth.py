@@ -742,6 +742,25 @@ def new_high_days(counts: Sequence[float]) -> List[int]:
     return highs
 
 
+def longest_new_high_streak(counts: Sequence[float]) -> int:
+    """Return the most consecutive days that each set a new all-time high.
+
+    Builds on :func:`new_high_days`: ``[100, 120, 130, 125, 140, 150, 160]``
+    sets records on days 1-2 and 4-6, giving ``3``. A series that never
+    beats its first value gives ``0``.
+
+    Raises:
+        ValueError: if ``counts`` is empty.
+    """
+    longest = current = 0
+    previous = None
+    for index in new_high_days(counts):
+        current = current + 1 if previous is not None and index == previous + 1 else 1
+        longest = max(longest, current)
+        previous = index
+    return longest
+
+
 def gain_to_loss_ratio(counts: Sequence[float]) -> Optional[float]:
     """Return total day-over-day gains divided by total day-over-day losses.
 
