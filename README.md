@@ -862,6 +862,25 @@ first_date_reaching(df, 1_000)  # Timestamp of the 1K-subscriber day, or None
 first_date_reaching(df, 4_000, "watch_hours")
 ```
 
+### Fast milestones and the size of good and bad days
+
+`fastest_milestone_gap` is the counterpart of `slowest_milestone_gap`: it
+names the milestone reached soonest after the previous one. To see whether
+growth is driven by big wins or held back by big setbacks,
+`average_up_day_gain` averages only the growing days and
+`average_down_day_loss` averages only the drops (as a positive number):
+
+```python
+from ytagent.growth import average_down_day_loss, average_up_day_gain
+from ytagent.milestones import fastest_milestone_gap
+
+print(fastest_milestone_gap([90, 120, 200, 300, 480, 510, 1020]))  # (1000, 1)
+
+subscribers = [100, 130, 120, 150, 140, 140]
+print(average_up_day_gain(subscribers))    # 30.0
+print(average_down_day_loss(subscribers))  # 10.0
+```
+
 ## Command line
 
 ```bash
