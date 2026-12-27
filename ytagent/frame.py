@@ -550,3 +550,26 @@ def gain_share_by_weekday(df: pd.DataFrame, column: str = "new_subscribers") -> 
     if grand_total == 0:
         return totals * 0.0
     return (totals / grand_total * 100).round(2)
+
+
+def first_date_reaching(df: pd.DataFrame, value: float, column: str = "subscribers") -> Optional[pd.Timestamp]:
+    """Return the earliest date on which ``column`` was at or above ``value``.
+
+    Works on the cumulative ``subscribers`` or ``watch_hours`` columns, so
+    ``first_date_reaching(df, 1000)`` dates the 1K-subscriber milestone and
+    ``first_date_reaching(df, 4000, "watch_hours")`` the watch-hour one.
+    Rows are sorted by date first, so an unsorted export still gives the
+    right answer. Returns ``None`` if the value is never reached.
+
+    Raises:
+        ValueError: if a required column is missing or ``column`` is not
+            ``subscribers`` or ``watch_hours``.
+    """
+    _require_columns(df)
+    if column not in ("subscribers", "watch_hours"):
+        raise ValueError("column must be 'subscribers' or 'watch_hours'")
+    ordered = df.assign(date=pd.to_datetime(df["date"])).sort_values("date")
+    hits = ordered.loc[ordered[column] >= value, "date"]
+    if hits.empty:
+        return None
+    return hits.iloc[0]
