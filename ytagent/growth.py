@@ -840,3 +840,19 @@ def average_down_day_loss(counts: Sequence[float]) -> Optional[float]:
     if not losses:
         return None
     return round(statistics.mean(losses), 2)
+
+
+def new_high_rate(counts: Sequence[float]) -> float:
+    """Return the share of days (after the first) that set a new all-time high.
+
+    Builds on :func:`new_high_days`: ``[100, 120, 115, 130, 130, 150]`` sets
+    records on 3 of its 5 later days, giving ``0.6``. A rate near 1.0 means
+    the channel breaks its record almost every day; ``0.0`` means it never
+    beat its first value. Rounded to four decimals.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    if len(counts) < 2:
+        raise ValueError("need at least two daily values")
+    return round(len(new_high_days(counts)) / (len(counts) - 1), 4)
