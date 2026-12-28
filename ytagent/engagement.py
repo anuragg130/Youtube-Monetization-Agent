@@ -1126,3 +1126,25 @@ def bottom_videos_by_shares_per_thousand_views(
     rates = shares_per_thousand_views_by_video(videos)
     ranked = sorted(rates.items(), key=lambda item: (item[1], item[0]))
     return ranked[:n]
+
+
+def bottom_videos_by_comments_per_thousand_views(
+    videos: Iterable[Mapping[str, object]], n: int = 3
+) -> List[Tuple[str, float]]:
+    """Return the ``n`` videos that spark the least discussion relative to reach.
+
+    The counterpart of :func:`top_videos_by_comments_per_thousand_views`:
+    uploads that are watched but rarely commented on may need a question or
+    prompt that invites viewers to respond. Returns ``(title, rate)`` pairs,
+    lowest first; ties are broken alphabetically by title. Videos with no
+    views have a rate of 0.0.
+
+    Raises:
+        KeyError: if a video is missing ``title``, ``comments`` or ``views``.
+        ValueError: if ``n`` is less than 1, titles repeat or a count is negative.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    rates = comments_per_thousand_views_by_video(videos)
+    ranked = sorted(rates.items(), key=lambda item: (item[1], item[0]))
+    return ranked[:n]
