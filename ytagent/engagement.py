@@ -1241,3 +1241,31 @@ def most_discussed_videos(
         key=lambda item: (item[1], item[0]),
     )
     return ranked[:n]
+
+
+def silent_videos(videos: Iterable[Mapping[str, object]]) -> List[Tuple[str, int]]:
+    """Return videos that were watched but drew no comments at all.
+
+    An upload with views and zero comments is a missed chance to build
+    community, so these are good candidates for a pinned question or a
+    call to action. Unwatched videos are skipped, since silence there says
+    nothing about the content. Returns ``(title, views)`` pairs, most viewed
+    first; ties are broken alphabetically by title.
+
+    Raises:
+        KeyError: if a video is missing ``title``, ``views`` or ``comments``.
+        ValueError: if titles repeat or a count is negative.
+    """
+    seen = set()
+    silent: List[Tuple[str, int]] = []
+    for video in videos:
+        title = str(video["title"])
+        if title in seen:
+            raise ValueError(f"duplicate video title: {title!r}")
+        seen.add(title)
+        views, comments = video["views"], video["comments"]
+        if views < 0 or comments < 0:
+            raise ValueError("views and comments must be non-negative")
+        if views > 0 and comments == 0:
+            silent.append((title, views))
+    return sorted(silent, key=lambda item: (-item[1], item[0]))
