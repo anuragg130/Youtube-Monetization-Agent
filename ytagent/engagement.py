@@ -1213,3 +1213,31 @@ def top_videos_by_like_to_comment_ratio(
     ratios = like_to_comment_ratios_by_video(videos)
     ranked = sorted(ratios.items(), key=lambda item: (-item[1], item[0]))
     return ranked[:n]
+
+
+def most_discussed_videos(
+    videos: Iterable[Mapping[str, object]], n: int = 3
+) -> List[Tuple[str, float]]:
+    """Return the ``n`` videos with the fewest likes per comment.
+
+    The counterpart of :func:`top_videos_by_like_to_comment_ratio`: a low
+    ratio means a video drew conversation relative to its approval, which
+    often marks a topic worth revisiting. Videos with no comments are left
+    out, because their ratio of 0.0 means "no discussion" rather than "lots
+    of it". Returns ``(title, ratio)`` pairs, lowest first; ties are broken
+    alphabetically by title.
+
+    Raises:
+        KeyError: if a video is missing ``title``, ``likes`` or ``comments``.
+        ValueError: if ``n`` is less than 1, titles repeat or a count is negative.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    videos = list(videos)
+    ratios = like_to_comment_ratios_by_video(videos)
+    commented = {str(video["title"]) for video in videos if video["comments"] > 0}
+    ranked = sorted(
+        ((title, ratio) for title, ratio in ratios.items() if title in commented),
+        key=lambda item: (item[1], item[0]),
+    )
+    return ranked[:n]
