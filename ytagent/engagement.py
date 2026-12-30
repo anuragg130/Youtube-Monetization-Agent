@@ -1191,3 +1191,25 @@ def bottom_videos_by_share_to_like_ratio(
     ratios = share_to_like_ratios_by_video(videos)
     ranked = sorted(ratios.items(), key=lambda item: (item[1], item[0]))
     return ranked[:n]
+
+
+def top_videos_by_like_to_comment_ratio(
+    videos: Iterable[Mapping[str, object]], n: int = 3
+) -> List[Tuple[str, float]]:
+    """Return the ``n`` videos with the most likes per comment.
+
+    Builds on :func:`like_to_comment_ratios_by_video` to surface uploads that
+    earn approval but little discussion — good candidates for a pinned
+    question or call to comment. Returns ``(title, ratio)`` pairs, highest
+    first; ties are broken alphabetically by title. Videos with no comments
+    have a ratio of 0.0.
+
+    Raises:
+        KeyError: if a video is missing ``title``, ``likes`` or ``comments``.
+        ValueError: if ``n`` is less than 1, titles repeat or a count is negative.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    ratios = like_to_comment_ratios_by_video(videos)
+    ranked = sorted(ratios.items(), key=lambda item: (-item[1], item[0]))
+    return ranked[:n]
