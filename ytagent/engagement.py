@@ -1170,3 +1170,24 @@ def top_videos_by_share_to_like_ratio(
     ratios = share_to_like_ratios_by_video(videos)
     ranked = sorted(ratios.items(), key=lambda item: (-item[1], item[0]))
     return ranked[:n]
+
+
+def bottom_videos_by_share_to_like_ratio(
+    videos: Iterable[Mapping[str, object]], n: int = 3
+) -> List[Tuple[str, float]]:
+    """Return the ``n`` videos that are shared least often per like.
+
+    The counterpart of :func:`top_videos_by_share_to_like_ratio`: uploads
+    that viewers enjoy but rarely pass on may benefit from a clearer reason
+    to share. Returns ``(title, ratio)`` pairs, lowest first; ties are broken
+    alphabetically by title. Videos with no likes have a ratio of 0.0.
+
+    Raises:
+        KeyError: if a video is missing ``title``, ``shares`` or ``likes``.
+        ValueError: if ``n`` is less than 1, titles repeat or a count is negative.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    ratios = share_to_like_ratios_by_video(videos)
+    ranked = sorted(ratios.items(), key=lambda item: (item[1], item[0]))
+    return ranked[:n]
