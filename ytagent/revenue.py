@@ -1188,3 +1188,21 @@ def weekday_revenue_share(daily_revenues: Sequence[float], start_weekday: int = 
     if overall == 0:
         return {name: 0.0 for name in totals}
     return {name: round(total / overall * 100, 2) for name, total in totals.items()}
+
+
+def revenue_window_range(daily_revenues: Sequence[float], window: int = 7) -> float:
+    """Return the gap between the best and worst ``window``-day revenue totals.
+
+    Combines :func:`best_revenue_window` and :func:`worst_revenue_window`
+    into one number: how much more the strongest stretch earned than the
+    weakest one. A small range means income is steady from week to week;
+    a large one points to a spike or slump worth investigating. The result
+    is rounded to cents and is ``0.0`` when only one window fits.
+
+    Raises:
+        ValueError: if ``window`` < 1, there are fewer than ``window`` days,
+            or any amount is negative.
+    """
+    _, best_total = best_revenue_window(daily_revenues, window)
+    _, worst_total = worst_revenue_window(daily_revenues, window)
+    return round(best_total - worst_total, 2)
