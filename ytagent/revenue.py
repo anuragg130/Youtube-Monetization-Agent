@@ -1206,3 +1206,23 @@ def revenue_window_range(daily_revenues: Sequence[float], window: int = 7) -> fl
     _, best_total = best_revenue_window(daily_revenues, window)
     _, worst_total = worst_revenue_window(daily_revenues, window)
     return round(best_total - worst_total, 2)
+
+
+def longest_rising_revenue_streak(daily_revenues: Sequence[float]) -> int:
+    """Return the longest run of days where revenue beat the previous day.
+
+    Counts consecutive day-over-day increases, so ``[1.0, 2.0, 3.0, 2.5,
+    4.0]`` gives ``2`` (1 -> 2 -> 3). A long streak signals sustained
+    momentum, for example while a video keeps gaining traction. Flat days
+    break the streak. Fewer than two days gives ``0``.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    longest = current = 0
+    for previous, amount in zip(daily_revenues, daily_revenues[1:]):
+        current = current + 1 if amount > previous else 0
+        longest = max(longest, current)
+    return longest
