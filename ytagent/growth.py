@@ -856,3 +856,27 @@ def new_high_rate(counts: Sequence[float]) -> float:
     if len(counts) < 2:
         raise ValueError("need at least two daily values")
     return round(len(new_high_days(counts)) / (len(counts) - 1), 4)
+
+
+def underwater_day_share(counts: Sequence[float]) -> float:
+    """Return the percentage of days (after the first) spent below the running peak.
+
+    Complements :func:`max_drawdown_percent` and :func:`longest_drawdown_days`
+    by measuring *how often* the channel was recovering rather than how deep
+    or long the worst slump was. ``[100, 120, 110, 115, 130]`` sits below its
+    120 peak on two of four later days, giving ``50.0``. A steadily growing
+    channel scores ``0.0``. Rounded to two decimals.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    if len(counts) < 2:
+        raise ValueError("need at least two daily values")
+    peak = counts[0]
+    below = 0
+    for value in counts[1:]:
+        if value < peak:
+            below += 1
+        else:
+            peak = value
+    return round(below / (len(counts) - 1) * 100, 2)
