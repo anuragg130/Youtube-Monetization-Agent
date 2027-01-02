@@ -229,3 +229,22 @@ def first_shorts_threshold_day(
         if total >= threshold:
             return day
     return None
+
+
+def days_above_shorts_threshold(
+    daily_views: Sequence[int], threshold: int = SHORTS_VIEWS_THRESHOLD
+) -> int:
+    """Return how many days the rolling 90-day Shorts views were at or above ``threshold``.
+
+    Where :func:`first_shorts_threshold_day` says *when* the bar was first
+    cleared, this says how consistently the channel has held it since, which
+    matters because the 90-day window can slip back below 10M after a viral
+    spike ages out. With ``threshold=100``, ``[60, 50, 0, 0]`` has trailing
+    totals ``[60, 110, 110, 110]``, giving ``3``.
+
+    Raises:
+        ValueError: if ``threshold`` is not positive or any daily count is negative.
+    """
+    if threshold <= 0:
+        raise ValueError("threshold must be positive")
+    return sum(1 for total in trailing_shorts_views(daily_views) if total >= threshold)
