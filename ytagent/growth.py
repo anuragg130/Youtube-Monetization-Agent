@@ -880,3 +880,21 @@ def underwater_day_share(counts: Sequence[float]) -> float:
         else:
             peak = value
     return round(below / (len(counts) - 1) * 100, 2)
+
+
+def median_up_day_gain(counts: Sequence[float]) -> Optional[float]:
+    """Return the median gain across only the days that grew.
+
+    A spike-resistant companion to :func:`average_up_day_gain`: one viral day
+    can drag the mean far above what a normal growing day looks like, while
+    the median stays put. ``[100, 105, 111, 211, 216]`` grows by
+    ``[5, 6, 100, 5]``, so the mean is ``29.0`` but the median is ``5.5``.
+    Returns ``None`` when no day grew. Rounded to two decimals.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    gains = [change for change in daily_changes(counts) if change > 0]
+    if not gains:
+        return None
+    return round(statistics.median(gains), 2)
