@@ -319,3 +319,25 @@ def longest_shorts_threshold_streak(
         current = current + 1 if total >= threshold else 0
         best = max(best, current)
     return best
+
+
+def shorts_threshold_day_share(
+    daily_views: Sequence[int], threshold: int = SHORTS_VIEWS_THRESHOLD
+) -> float:
+    """Return the percentage of days the rolling 90-day Shorts views met ``threshold``.
+
+    Normalises :func:`days_above_shorts_threshold` by the length of the
+    series so channels tracked over different periods can be compared. With
+    ``threshold=100``, ``[60, 50, 0, 0]`` has trailing totals
+    ``[60, 110, 110, 110]``, giving ``75.0``. An empty series gives ``0.0``.
+    Rounded to two decimals.
+
+    Raises:
+        ValueError: if ``threshold`` is not positive or any daily count is negative.
+    """
+    if not daily_views:
+        if threshold <= 0:
+            raise ValueError("threshold must be positive")
+        return 0.0
+    qualifying = days_above_shorts_threshold(daily_views, threshold)
+    return round(qualifying / len(daily_views) * 100, 2)
