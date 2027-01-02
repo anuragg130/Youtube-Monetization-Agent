@@ -1270,3 +1270,28 @@ def largest_revenue_jump(daily_revenues: Sequence[float]) -> Optional[Tuple[int,
     if best is None:
         return None
     return best[0], round(best[1], 2)
+
+
+def largest_revenue_drop(daily_revenues: Sequence[float]) -> Optional[Tuple[int, float]]:
+    """Return ``(day, decrease)`` for the biggest day-over-day revenue fall.
+
+    The mirror of :func:`largest_revenue_jump`: ``day`` is the index of the
+    day that earned less than the one before it, the one to check for a
+    demonetized video, a claim or an ad-rate dip. ``[2.0, 9.0, 3.0, 2.5]``
+    gives ``(2, 6.0)``; ties go to the earliest day. The decrease is reported
+    as a positive amount rounded to cents. Returns ``None`` when revenue
+    never fell or fewer than two days are given.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    worst: Optional[Tuple[int, float]] = None
+    for day in range(1, len(daily_revenues)):
+        decrease = daily_revenues[day - 1] - daily_revenues[day]
+        if decrease > 0 and (worst is None or decrease > worst[1]):
+            worst = (day, decrease)
+    if worst is None:
+        return None
+    return worst[0], round(worst[1], 2)
