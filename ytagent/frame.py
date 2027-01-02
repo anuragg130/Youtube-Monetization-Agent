@@ -573,3 +573,25 @@ def first_date_reaching(df: pd.DataFrame, value: float, column: str = "subscribe
     if hits.empty:
         return None
     return hits.iloc[0]
+
+
+def days_missing_target(df: pd.DataFrame, target: float, column: str = "new_subscribers") -> pd.DataFrame:
+    """Return the days whose daily gain in ``column`` fell short of ``target``.
+
+    The counterpart of :func:`days_meeting_target`, with an extra
+    ``shortfall`` column giving how far each day missed by, so its sum equals
+    :func:`target_shortfall`. Gains come from :func:`add_daily_gains`, so the
+    first row (which has no prior day) is never counted. Rows stay in date
+    order.
+
+    Raises:
+        ValueError: as for :func:`days_meeting_target`.
+    """
+    if target < 0:
+        raise ValueError("target must be non-negative")
+    if column not in ("new_subscribers", "new_watch_hours"):
+        raise ValueError(f"unknown gain column: {column}")
+    gains = add_daily_gains(df).iloc[1:]
+    misses = gains.loc[gains[column] < target, ["date", column]].copy()
+    misses["shortfall"] = target - misses[column]
+    return misses.reset_index(drop=True)
