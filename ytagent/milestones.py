@@ -332,3 +332,22 @@ def milestone_dates_within(
         (milestone, start + datetime.timedelta(days=day))
         for milestone, day in milestones_within(subscribers, subs_per_day, days)
     ]
+
+
+def days_since_last_milestone(daily_subscribers: Sequence[int]) -> Optional[int]:
+    """Return how many days have passed since the most recent milestone was reached.
+
+    Measured from the day found by :func:`milestone_days` to the last entry in
+    the series, so comparing it with :func:`average_milestone_gap` shows
+    whether the next milestone is overdue. ``[90, 120, 200, 480, 510]``
+    reaches 500 on day 4 and ends on day 4, giving ``0``; adding two more
+    days without a crossing gives ``2``. Returns ``None`` when no milestone
+    was crossed during the series.
+
+    Raises:
+        ValueError: if the series is empty or contains a negative count.
+    """
+    reached = milestone_days(daily_subscribers)
+    if not reached:
+        return None
+    return len(daily_subscribers) - 1 - max(reached.values())
