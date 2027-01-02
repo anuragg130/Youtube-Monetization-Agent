@@ -945,6 +945,27 @@ print(milestone_dates_within(900, 50, 365, today=datetime.date(2026, 1, 1)))
 # [(1000, datetime.date(2026, 1, 3)), (10000, datetime.date(2026, 7, 2))]
 ```
 
+### Revenue drops, losing days and missed targets
+
+`largest_revenue_drop` finds the day with the sharpest earnings fall and
+`median_down_day_loss` gives a spike-resistant size for a typical losing day.
+`days_since_last_milestone` shows how long it has been since the last
+milestone, `shorts_threshold_day_share` gives the percentage of days the
+rolling 90-day Shorts total met the bar, and `days_missing_target` lists each
+day that fell short of a daily gain goal along with the shortfall:
+
+```python
+from ytagent.growth import median_down_day_loss
+from ytagent.milestones import days_since_last_milestone
+from ytagent.revenue import largest_revenue_drop
+from ytagent.shorts import shorts_threshold_day_share
+
+print(largest_revenue_drop([2.0, 9.0, 3.0, 2.5]))  # (2, 6.0)
+print(median_down_day_loss([100, 98, 96, 46, 44]))  # 2.0
+print(days_since_last_milestone([90, 120, 200, 480, 510, 530, 560]))  # 2
+print(shorts_threshold_day_share([60, 50, 0, 0], threshold=100))  # 75.0
+```
+
 ## Command line
 
 ```bash
