@@ -296,3 +296,26 @@ def shorts_threshold_regain_days(
         for day in range(1, len(totals))
         if totals[day - 1] < threshold <= totals[day]
     ]
+
+
+def longest_shorts_threshold_streak(
+    daily_views: Sequence[int], threshold: int = SHORTS_VIEWS_THRESHOLD
+) -> int:
+    """Return the most consecutive days the rolling 90-day Shorts views stayed at or above ``threshold``.
+
+    :func:`days_above_shorts_threshold` counts qualifying days in total; this
+    shows the longest unbroken stretch, which tells apart a channel that held
+    the bar for a season from one that flickered across it. With
+    ``threshold=100``, ``[60, 50, 0, 0]`` has trailing totals
+    ``[60, 110, 110, 110]``, giving ``3``.
+
+    Raises:
+        ValueError: if ``threshold`` is not positive or any daily count is negative.
+    """
+    if threshold <= 0:
+        raise ValueError("threshold must be positive")
+    best = current = 0
+    for total in trailing_shorts_views(daily_views):
+        current = current + 1 if total >= threshold else 0
+        best = max(best, current)
+    return best
