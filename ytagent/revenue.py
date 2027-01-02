@@ -1246,3 +1246,27 @@ def longest_falling_revenue_streak(daily_revenues: Sequence[float]) -> int:
         current = current + 1 if amount < previous else 0
         longest = max(longest, current)
     return longest
+
+
+def largest_revenue_jump(daily_revenues: Sequence[float]) -> Optional[Tuple[int, float]]:
+    """Return ``(day, increase)`` for the biggest day-over-day revenue gain.
+
+    ``day`` is the index of the day that earned more than the one before it,
+    which is usually the day worth cross-checking against uploads or a viral
+    video. ``[2.0, 2.5, 9.0, 3.0]`` gives ``(2, 6.5)``; ties go to the
+    earliest day. Returns ``None`` when revenue never rose or fewer than two
+    days are given. The increase is rounded to cents.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    best: Optional[Tuple[int, float]] = None
+    for day in range(1, len(daily_revenues)):
+        increase = daily_revenues[day] - daily_revenues[day - 1]
+        if increase > 0 and (best is None or increase > best[1]):
+            best = (day, increase)
+    if best is None:
+        return None
+    return best[0], round(best[1], 2)
