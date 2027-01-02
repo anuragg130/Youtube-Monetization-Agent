@@ -248,3 +248,27 @@ def days_above_shorts_threshold(
     if threshold <= 0:
         raise ValueError("threshold must be positive")
     return sum(1 for total in trailing_shorts_views(daily_views) if total >= threshold)
+
+
+def shorts_threshold_loss_days(
+    daily_views: Sequence[int], threshold: int = SHORTS_VIEWS_THRESHOLD
+) -> List[int]:
+    """Return the day indices where the rolling 90-day Shorts views fell back below ``threshold``.
+
+    Pairs with :func:`days_above_shorts_threshold`: each index marks a day
+    whose trailing total dropped under the bar after being at or above it the
+    day before, i.e. the moment the Shorts route was lost. With
+    ``threshold=100``, ``[100, 0, 0]`` never drops (the window still holds the
+    100 views), while a 90-day-old spike ageing out produces one loss day.
+
+    Raises:
+        ValueError: if ``threshold`` is not positive or any daily count is negative.
+    """
+    if threshold <= 0:
+        raise ValueError("threshold must be positive")
+    totals = trailing_shorts_views(daily_views)
+    return [
+        day
+        for day in range(1, len(totals))
+        if totals[day - 1] >= threshold > totals[day]
+    ]
