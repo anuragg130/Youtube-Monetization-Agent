@@ -896,6 +896,24 @@ print(average_milestone_gap([90, 120, 200, 300, 480, 510, 1020]))  # 2.5
 print(longest_new_high_streak([100, 120, 130, 125, 140, 150, 160]))  # 3
 ```
 
+### Revenue slides, recovery time and holding the Shorts bar
+
+`longest_falling_revenue_streak` mirrors `longest_rising_revenue_streak` and
+finds the longest run of daily earnings drops, `underwater_day_share` reports
+how often subscribers sat below their previous peak, and
+`days_above_shorts_threshold` counts the days the rolling 90-day Shorts total
+stayed at or above the bar (it can slip back once a viral spike ages out):
+
+```python
+from ytagent.growth import underwater_day_share
+from ytagent.revenue import longest_falling_revenue_streak
+from ytagent.shorts import days_above_shorts_threshold
+
+print(longest_falling_revenue_streak([5.0, 4.0, 3.0, 3.5, 2.0]))  # 2
+print(underwater_day_share([100, 120, 110, 115, 130]))  # 50.0
+print(days_above_shorts_threshold([60, 50, 0, 0], threshold=100))  # 3
+```
+
 ## Command line
 
 ```bash
