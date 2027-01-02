@@ -898,3 +898,22 @@ def median_up_day_gain(counts: Sequence[float]) -> Optional[float]:
     if not gains:
         return None
     return round(statistics.median(gains), 2)
+
+
+def median_down_day_loss(counts: Sequence[float]) -> Optional[float]:
+    """Return the median size of the drops on days that shrank, as a positive number.
+
+    The spike-resistant mirror of :func:`average_down_day_loss`, pairing with
+    :func:`median_up_day_gain`: one mass-unsubscribe day can inflate the mean
+    loss while the median still reflects a normal losing day.
+    ``[100, 98, 96, 46, 44]`` falls by ``[2, 2, 50, 2]``, so the mean is
+    ``14.0`` but the median is ``2.0``. Returns ``None`` when no day shrank.
+    Rounded to two decimals.
+
+    Raises:
+        ValueError: if fewer than two values are given.
+    """
+    losses = [-change for change in daily_changes(counts) if change < 0]
+    if not losses:
+        return None
+    return round(statistics.median(losses), 2)
