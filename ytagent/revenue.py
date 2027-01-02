@@ -1226,3 +1226,23 @@ def longest_rising_revenue_streak(daily_revenues: Sequence[float]) -> int:
         current = current + 1 if amount > previous else 0
         longest = max(longest, current)
     return longest
+
+
+def longest_falling_revenue_streak(daily_revenues: Sequence[float]) -> int:
+    """Return the longest run of days where revenue dropped below the previous day.
+
+    The mirror of :func:`longest_rising_revenue_streak`: ``[5.0, 4.0, 3.0,
+    3.5, 2.0]`` gives ``2`` (5 -> 4 -> 3). A long slide can flag a video
+    losing traction or an ad-rate dip worth investigating. Flat days break
+    the streak. Fewer than two days gives ``0``.
+
+    Raises:
+        ValueError: if any amount is negative.
+    """
+    if any(amount < 0 for amount in daily_revenues):
+        raise ValueError("daily revenues must be non-negative")
+    longest = current = 0
+    for previous, amount in zip(daily_revenues, daily_revenues[1:]):
+        current = current + 1 if amount < previous else 0
+        longest = max(longest, current)
+    return longest
