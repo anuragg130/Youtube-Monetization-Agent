@@ -272,3 +272,27 @@ def shorts_threshold_loss_days(
         for day in range(1, len(totals))
         if totals[day - 1] >= threshold > totals[day]
     ]
+
+
+def shorts_threshold_regain_days(
+    daily_views: Sequence[int], threshold: int = SHORTS_VIEWS_THRESHOLD
+) -> List[int]:
+    """Return the day indices where the rolling 90-day Shorts views climbed back to ``threshold``.
+
+    The counterpart of :func:`shorts_threshold_loss_days`: each index marks a
+    day whose trailing total reached the bar after sitting below it the day
+    before. The very first crossing counts too, so the first entry (if any)
+    equals :func:`first_shorts_threshold_day` unless the series starts above
+    the bar. With ``threshold=100``, ``[40, 70, 0]`` gives ``[1]``.
+
+    Raises:
+        ValueError: if ``threshold`` is not positive or any daily count is negative.
+    """
+    if threshold <= 0:
+        raise ValueError("threshold must be positive")
+    totals = trailing_shorts_views(daily_views)
+    return [
+        day
+        for day in range(1, len(totals))
+        if totals[day - 1] < threshold <= totals[day]
+    ]
