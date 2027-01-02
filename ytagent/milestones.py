@@ -308,3 +308,27 @@ def average_milestone_gap(daily_subscribers: Sequence[int]) -> Optional[float]:
     if not gaps:
         return None
     return round(sum(gaps.values()) / len(gaps), 2)
+
+
+def milestone_dates_within(
+    subscribers: int,
+    subs_per_day: float,
+    days: int,
+    today: Optional[datetime.date] = None,
+) -> List[Tuple[int, datetime.date]]:
+    """Return ``(milestone, date)`` for every milestone reachable within ``days``.
+
+    A calendar view of :func:`milestones_within`, extending
+    :func:`next_milestone_date` past the next milestone so a creator can plan
+    celebration videos for the whole horizon. ``today`` defaults to the
+    current date. 900 subscribers gaining 50/day from 2026-01-01 with a
+    one-year horizon give ``[(1000, 2026-01-03), (10000, 2026-07-02)]``.
+
+    Raises:
+        ValueError: if ``subscribers`` or ``days`` is negative.
+    """
+    start = today if today is not None else datetime.date.today()
+    return [
+        (milestone, start + datetime.timedelta(days=day))
+        for milestone, day in milestones_within(subscribers, subs_per_day, days)
+    ]
