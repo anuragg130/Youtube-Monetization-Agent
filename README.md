@@ -914,6 +914,37 @@ print(underwater_day_share([100, 120, 110, 115, 130]))  # 50.0
 print(days_above_shorts_threshold([60, 50, 0, 0], threshold=100))  # 3
 ```
 
+### Losing and regaining the Shorts bar, revenue jumps and milestone dates
+
+`shorts_threshold_loss_days` and `shorts_threshold_regain_days` mark the days
+the rolling 90-day Shorts total dropped below or climbed back to the bar, and
+`longest_shorts_threshold_streak` gives the longest unbroken stretch above it.
+`largest_revenue_jump` finds the day with the biggest earnings increase,
+`median_up_day_gain` gives a spike-resistant size for a typical growing day,
+and `milestone_dates_within` turns reachable milestones into calendar dates:
+
+```python
+import datetime
+
+from ytagent.growth import median_up_day_gain
+from ytagent.milestones import milestone_dates_within
+from ytagent.revenue import largest_revenue_jump
+from ytagent.shorts import (
+    longest_shorts_threshold_streak,
+    shorts_threshold_loss_days,
+    shorts_threshold_regain_days,
+)
+
+views = [100] + [0] * 90 + [100] + [0] * 3
+print(shorts_threshold_loss_days(views, threshold=100))       # [90]
+print(shorts_threshold_regain_days(views, threshold=100))     # [91]
+print(longest_shorts_threshold_streak(views, threshold=100))  # 90
+print(largest_revenue_jump([2.0, 2.5, 9.0, 3.0]))  # (2, 6.5)
+print(median_up_day_gain([100, 105, 111, 211, 216]))  # 5.5
+print(milestone_dates_within(900, 50, 365, today=datetime.date(2026, 1, 1)))
+# [(1000, datetime.date(2026, 1, 3)), (10000, datetime.date(2026, 7, 2))]
+```
+
 ## Command line
 
 ```bash
