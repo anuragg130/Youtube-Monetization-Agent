@@ -1295,3 +1295,18 @@ def largest_revenue_drop(daily_revenues: Sequence[float]) -> Optional[Tuple[int,
     if worst is None:
         return None
     return worst[0], round(worst[1], 2)
+
+
+def days_since_best_revenue_day(daily_revenues: Sequence[float]) -> int:
+    """Return how many days have passed since the highest-earning day.
+
+    Uses the day from :func:`best_revenue_day` (ties go to the earliest day)
+    and counts to the last entry, so ``0`` means the latest day set the
+    record. ``[2.0, 9.0, 3.0, 4.0]`` peaked on day 1, giving ``2``. A long
+    gap after a viral spike shows how far income has settled since.
+
+    Raises:
+        ValueError: if the series is empty or any amount is negative.
+    """
+    day, _ = best_revenue_day(daily_revenues)
+    return len(daily_revenues) - 1 - day
